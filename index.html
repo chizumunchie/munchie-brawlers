@@ -58,6 +58,32 @@ button:active{transform:translateY(2px);filter:brightness(1.2)}
 @media(min-width:700px){#app{max-width:520px;padding:14px}#consoleShell{padding:17px 18px 12px}.controllerDeck{min-height:165px}.pad{transform:scale(1.08)}}
 @media(max-height:700px){#consoleShell{gap:7px;padding-top:9px}.controllerDeck{min-height:130px;padding-top:3px}.pad{transform:scale(.9)}#arenaWrap{height:clamp(170px,29vh,230px);min-height:170px}}
  .abButtons .move small{display:block;font-size:7px;line-height:1;color:#fff;margin-top:1px}.systemButtons button{white-space:nowrap}
+
+/* Pocket Edition title-menu polish */
+.titleCard{overflow:hidden;backdrop-filter:blur(10px);border-color:#d39cff;box-shadow:0 0 0 5px #ffffff08,0 18px 55px #05020dcc,0 0 55px #e13acb66,inset 0 0 28px #8c55b344}
+.titleCard:before{content:"";position:absolute;inset:8px;border:1px solid #ffffff20;border-radius:20px;pointer-events:none}
+.titleEyebrow{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid #55eaff55;border-radius:999px;background:#55eaff12;text-shadow:0 0 12px #55eaff88}
+.titleMascot{position:relative;width:116px;height:100px;border-radius:30px;background:radial-gradient(circle at 35% 25%,#d4b0f3,#76519b 58%,#392451);box-shadow:0 9px 0 #281a3b,0 0 0 5px #ffffff0b,0 0 38px #ff3dc877;font-size:61px}
+.titleMascot:after{content:"✦  COOKIE POWER  ✦";position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);width:150px;color:#ffd45c;font-size:7px;font-weight:1000;letter-spacing:2px;white-space:nowrap;text-shadow:0 0 10px #ffd45c88}
+.titleLogo{margin-top:17px;font-size:clamp(34px,10vw,52px);letter-spacing:-2px;text-shadow:0 4px 0 #3c2054,0 0 14px #ff3dc8,0 0 30px #ff3dc877}
+.titleLogo span{font-size:.78em;color:#ffe16b;text-shadow:0 3px 0 #69421c,0 0 18px #ffd45c88}
+.titleTagline{margin:14px 0 16px;font-size:10px;letter-spacing:2px;color:#f0ddff}
+.menuStats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 auto 17px;max-width:330px}
+.menuStat{padding:8px 3px;border:1px solid #ffffff1c;border-radius:10px;background:linear-gradient(145deg,#ffffff12,#ffffff05);color:#cbb8e3;font-size:7px;font-weight:900;letter-spacing:.8px}
+.menuStat b{display:block;color:#ffe16b;font-size:12px;margin-bottom:2px}
+.menuActions{gap:10px;width:min(100%,300px)}
+.menuButton{position:relative;overflow:hidden;min-height:52px;border-radius:14px;letter-spacing:1.5px;transition:filter .15s,transform .15s,box-shadow .15s}
+.menuButton:not(.secondary):before{content:"";position:absolute;top:-60%;left:-35%;width:25%;height:220%;transform:rotate(25deg);background:#ffffff44;filter:blur(5px);animation:buttonShine 3.8s ease-in-out infinite}
+.menuButton.secondary{border-color:#a78ac6;background:linear-gradient(110deg,#45315f,#21152f);box-shadow:0 4px 0 #10091f,inset 0 1px #ffffff20}
+.menuButton:active{filter:brightness(1.2);transform:translateY(2px)}
+@keyframes buttonShine{0%,65%{left:-40%}100%{left:130%}}
+.menuFooter{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:19px;color:#bba8d2;font-size:8px;letter-spacing:1.5px}
+.menuFooter .liveDot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#78f6a4;box-shadow:0 0 9px #78f6a4}
+.menuAudioHint{margin:11px auto 0;color:#a997bf;font-size:9px;letter-spacing:.5px}
+.musicToggle{z-index:500;position:absolute;top:12px;right:12px;min-height:36px;padding:7px 11px;font-size:10px;border-radius:999px;background:linear-gradient(135deg,#8a3bb1,#38204f);box-shadow:0 0 0 3px #ffffff12,0 0 18px #e13acb77}
+@media(max-height:620px){.titleMascot{width:76px;height:66px;font-size:43px}.titleMascot:after{display:none}.titleLogo{margin-top:8px}.menuStats{margin-bottom:9px}.menuStat{padding:5px}.menuAudioHint{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.titleMascot,.titleCard:before,.menuButton:not(.secondary):before{animation:none!important}}
+
 /* Dedicated Munchie Brawlers title screen */
 #titleScreen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 25%,#57337e 0%,#241535 48%,#10091f 100%);overflow-y:auto}
 #titleScreen:before,#titleScreen:after{content:"";position:absolute;width:70vw;height:70vw;max-width:520px;max-height:520px;border:1px solid #ff68db33;border-radius:50%;box-shadow:0 0 70px #b73bdf22;animation:menuOrbit 18s linear infinite;pointer-events:none}
@@ -127,15 +153,21 @@ button:active{transform:translateY(2px);filter:brightness(1.2)}
   <div id="titleScreen">
     <div class="titleCard">
       <div id="menuHome">
-        <div class="titleEyebrow">★ MUNCHIE DOES SNACKS PRESENTS ★</div>
+        <div class="titleEyebrow">✦ MUNCHIE DOES SNACKS PRESENTS ✦</div>
         <div class="titleMascot" aria-label="Munchie mascot">🐱🍪</div>
         <div class="titleLogo">MUNCHIE <span>BRAWLERS</span></div>
         <div class="titleTagline">SNACK POWER. FIGHTING GLORY.</div>
+        <div class="menuStats">
+          <div class="menuStat"><b>08</b>FIGHTERS</div>
+          <div class="menuStat"><b>∞</b>SNACK POWER</div>
+          <div class="menuStat"><b>01</b>ARENA</div>
+        </div>
         <div class="menuActions">
           <button class="menuButton" id="menuPlay">▶ START BRAWL</button>
-          <button class="menuButton secondary" id="menuHow">HOW TO PLAY</button>
+          <button class="menuButton secondary" id="menuHow">▣ HOW TO PLAY</button>
         </div>
-        <div class="menuFooter">POCKET EDITION • PRESS START</div>
+        <div class="menuFooter"><span class="liveDot"></span> POCKET EDITION <span>•</span> PRESS START <span class="liveDot"></span></div>
+        <div class="menuAudioHint">♫ ORIGINAL ARCADE SOUNDTRACK • TAP TO UNMUTE</div>
       </div>
       <div id="menuHelp">
         <div class="titleEyebrow">MDS FIGHTING SYSTEM</div>
@@ -417,9 +449,9 @@ function doAttack(p,isPlayer){if(p.attack>0||p.stun>0)return;p.attack=12;let tar
 function doSpecial(p){if(p.special>0||p.stun>0)return;p.special=240;let target=p===munchie?sam:munchie;let dx=target.x-p.x;if(Math.abs(dx)<180){target.hp=Math.max(0,target.hp-22);target.stun=20;target.flash=12;burst(target.x,target.y-45,p===munchie?'#d65bff':'#ffd45c',28);shake=12}else burst(p.x,p.y-55,'#d65bff',14);$('specialText').textContent='RECHARGING'}
 function frame(now){let dt=Math.min(32,now-last||16);last=now;if(running&&!paused&&!winner){timerAcc+=dt;if(timerAcc>=1000){time=Math.max(0,time-1);timerAcc-=1000}updateFighter(munchie,dt,true);updateFighter(sam,dt,false);if(keys.attack){doAttack(munchie,true);keys.attack=false}if(keys.special){doSpecial(munchie);keys.special=false}if(sam.attack>0&&Math.abs(sam.x-munchie.x)<75&&Math.sign(munchie.x-sam.x)===sam.face&&Math.random()<.025){munchie.hp=Math.max(0,munchie.hp-(keys.down?1:4));munchie.stun=keys.down?2:7;burst(munchie.x,munchie.y-40,'#55eaff',6)}for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--}particles=particles.filter(p=>p.life>0);if(munchie.hp<=0||sam.hp<=0||time<=0){winner=munchie.hp===sam.hp?'DRAW!':munchie.hp>sam.hp?characterById(playerCharacter).name+' WINS!':characterById(opponentCharacter).name+' WINS!';running=false;$('overlay').classList.remove('hidden');$('overlay').classList.add('results');$('overlay').querySelector('h1').textContent=winner;$('overlay').querySelector('p').innerHTML='The arena has a winner!<br>Ready for another round?';$('startBtn').textContent='FIGHT AGAIN';burst(W/2,H/2,'#ffd45c',35)}}$('hp1').style.width=munchie.hp+'%';$('hp2').style.width=sam.hp+'%';$('timer').textContent=time;if(shake>0)shake*=.82;ctx.save();if(shake>.5)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);draw();ctx.restore();if(munchie.special>0)$('specialText').textContent=Math.ceil(munchie.special/60)+'s';else $('specialText').textContent='READY';requestAnimationFrame(frame)}
 requestAnimationFrame(frame);$('musicToggle').onclick=toggleMusic;document.addEventListener('pointerdown',()=>{if(musicEnabled)startMusic()},{once:true});$('startBtn').onclick=reset;$('returnMenuBtn').onclick=()=>{running=false;paused=false;winner='';$('overlay').classList.add('hidden');$('overlay').classList.remove('results');$('startBtn').textContent='START BRAWL';$('characterSelect').classList.remove('show');$('menuHome').style.display='block';$('menuHelp').style.display='none';$('titleScreen').style.display='block';};$('restartBtn').onclick=reset;
-$('menuPlay').onclick=()=>{$('titleScreen').style.display='none';$('characterSelect').classList.add('show');renderRoster()};
-$('menuHow').onclick=()=>{$('menuHome').style.display='none';$('menuHelp').style.display='block'};
-$('menuBack').onclick=()=>{$('menuHelp').style.display='none';$('menuHome').style.display='block'};$('selectBack').onclick=()=>{$('characterSelect').classList.remove('show');$('titleScreen').style.display='block'};$('randomMode').onclick=()=>{opponentMode='random';renderRoster()};$('chosenMode').onclick=()=>{opponentMode='chosen';renderRoster()};$('confirmFight').onclick=()=>{if(opponentMode==='random'){const choices=CHARACTERS.filter(ch=>ch.id!==playerCharacter);opponentCharacter=choices[Math.floor(Math.random()*choices.length)].id;}reset()};$('pauseBtn').onclick=()=>{if(!running)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';$('toast').textContent=paused?'PAUSED':'FIGHT!'};function setKey(k,v){if(k in keys)keys[k]=v}document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();setKey(k,false)}))});addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=true;if(['ArrowRight','d','D'].includes(e.key))keys.right=true;if(['ArrowUp','w','W',' '].includes(e.key))keys.jump=true;if(e.key==='j'||e.key==='J')keys.attack=true;if(e.key==='k'||e.key==='K')keys.special=true;if(e.key==='Escape'&&running){paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'}});addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false});
+$('menuPlay').onclick=()=>{startMusic();$('titleScreen').style.display='none';$('characterSelect').classList.add('show');renderRoster()};
+$('menuHow').onclick=()=>{startMusic();$('menuHome').style.display='none';$('menuHelp').style.display='block'};
+$('menuBack').onclick=()=>{startMusic();$('menuHelp').style.display='none';$('menuHome').style.display='block'};$('selectBack').onclick=()=>{$('characterSelect').classList.remove('show');$('titleScreen').style.display='block'};$('randomMode').onclick=()=>{opponentMode='random';renderRoster()};$('chosenMode').onclick=()=>{opponentMode='chosen';renderRoster()};$('confirmFight').onclick=()=>{if(opponentMode==='random'){const choices=CHARACTERS.filter(ch=>ch.id!==playerCharacter);opponentCharacter=choices[Math.floor(Math.random()*choices.length)].id;}reset()};$('pauseBtn').onclick=()=>{if(!running)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';$('toast').textContent=paused?'PAUSED':'FIGHT!'};function setKey(k,v){if(k in keys)keys[k]=v}document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();setKey(k,false)}))});addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=true;if(['ArrowRight','d','D'].includes(e.key))keys.right=true;if(['ArrowUp','w','W',' '].includes(e.key))keys.jump=true;if(e.key==='j'||e.key==='J')keys.attack=true;if(e.key==='k'||e.key==='K')keys.special=true;if(e.key==='Escape'&&running){paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'}});addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false});
 })();
 </script>
 </body>
