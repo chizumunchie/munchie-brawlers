@@ -246,6 +246,16 @@ button:active{transform:translateY(2px);filter:brightness(1.2)}
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');const $=id=>document.getElementById(id);
 /* Recorded rock soundtrack file. Playback begins only after a user gesture. */
+/* Short original UI click effect, embedded so no extra upload is needed. */
+const buttonClickAudio=new Audio('data:audio/wav;base64,B64_PLACEHOLDER');
+buttonClickAudio.preload='auto';
+buttonClickAudio.volume=0.42;
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button||button.disabled)return;
+ buttonClickAudio.currentTime=0;
+ buttonClickAudio.play().catch(()=>{});
+},true);
 let musicEnabled=true,musicStarted=false;
 const musicAudio=new Audio('./watermello-sport-action-rock-477125.mp3');
 musicAudio.loop=true;
