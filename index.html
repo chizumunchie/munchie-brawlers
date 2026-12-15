@@ -27,9 +27,9 @@ button{border:1px solid #7656a5;background:linear-gradient(180deg,#352252,#21153
 <div id="app">
 <header><div><div class="logo">MUNCHIE <span>BRAWLERS</span></div><div class="sub">SNACK FIGHT LEAGUE • V1.1</div></div><button id="pauseBtn">Ⅱ PAUSE</button></header>
 <section id="hud"><div class="fighter"><div class="name">🐱 CHIZU MUNCHIE</div><div class="tag">THE SNACK BOSS</div><div class="health"><div id="hp1" class="fill"></div></div></div><div id="timer">99</div><div class="fighter right"><div class="name">CHIZI SAM 👑</div><div class="tag">THE CROWNED RIVAL</div><div class="health"><div id="hp2" class="fill"></div></div></div></section>
-<div id="arenaWrap"><canvas id="game"></canvas><div id="toast">FIGHT!</div><div id="overlay"><div class="modal"><h1>MUNCHIE BRAWLERS</h1><p>One arena. Two rivals. Unlimited snack-fueled chaos.<br><b>Move:</b> ◀ ▶ &nbsp; <b>Jump:</b> ▲<br><b>Attack:</b> hit &nbsp; <b>Special:</b> special</p><button id="startBtn">START BRAWL</button></div></div></div>
+<div id="arenaWrap"><canvas id="game"></canvas><div id="toast">FIGHT!</div><div id="overlay"><div class="modal"><h1>MUNCHIE BRAWLERS</h1><p>One arena. Two rivals. Unlimited snack-fueled chaos.<br><b>Controls:</b> ◀ Left &nbsp; ▲ Jump &nbsp; ▶ Right<br><b>Attack:</b> hit &nbsp; <b>Special:</b> special</p><button id="startBtn">START BRAWL</button></div></div></div>
 <div id="bottom"><span id="hint">Move with ◀ ▶ • Jump with ▲</span><button id="restartBtn">↻ REMATCH</button></div>
-<section id="controls"><div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button><button class="ctrl" data-key="jump">▲</button></div><div class="moves"><button class="move" data-key="attack">HIT<small>QUICK PAW</small></button><button class="move special" data-key="special">SPECIAL<small id="specialText">READY</small></button></div></section>
+<section id="controls"><div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="jump">▲</button><button class="ctrl" data-key="right">▶</button></div><div class="moves"><button class="move" data-key="attack">HIT<small>QUICK PAW</small></button><button class="move special" data-key="special">SPECIAL<small id="specialText">READY</small></button></div></section>
 </div>
 <script>
 (()=>{
