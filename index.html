@@ -54,11 +54,62 @@ html,body{min-height:100%;height:100%;overflow:hidden;background:radial-gradient
 button:active{transform:translateY(2px);filter:brightness(1.2)}
 @media(min-width:700px){#app{max-width:520px;padding:14px}#consoleShell{padding:17px 18px 12px}.controllerDeck{min-height:165px}.pad{transform:scale(1.08)}}
 @media(max-height:700px){#consoleShell{gap:7px;padding-top:9px}.controllerDeck{min-height:130px;padding-top:3px}.pad{transform:scale(.9)}#arenaWrap{height:clamp(170px,29vh,230px);min-height:170px}}
- .abButtons .move small{display:block;font-size:7px;line-height:1;color:#fff;margin-top:1px}.systemButtons button{white-space:nowrap}</style>
+ .abButtons .move small{display:block;font-size:7px;line-height:1;color:#fff;margin-top:1px}.systemButtons button{white-space:nowrap}
+/* Dedicated Munchie Brawlers title screen */
+#titleScreen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 25%,#57337e 0%,#241535 48%,#10091f 100%);overflow-y:auto}
+#titleScreen:before,#titleScreen:after{content:"";position:absolute;width:70vw;height:70vw;max-width:520px;max-height:520px;border:1px solid #ff68db33;border-radius:50%;box-shadow:0 0 70px #b73bdf22;animation:menuOrbit 18s linear infinite;pointer-events:none}
+#titleScreen:after{width:95vw;height:95vw;max-width:700px;max-height:700px;animation-direction:reverse;border-color:#58eaff22}
+@keyframes menuOrbit{to{transform:rotate(360deg) scale(1.08)}}
+.titleCard{position:relative;z-index:1;width:min(100%,430px);padding:25px 22px 20px;text-align:center;border:2px solid #a779c9;border-radius:27px;background:linear-gradient(155deg,#35204fef,#171025f5);box-shadow:0 0 45px #e13acb44,inset 0 0 24px #8c55b322}
+.titleEyebrow{font-size:9px;font-weight:1000;letter-spacing:3px;color:#55eaff;margin-bottom:12px}
+.titleMascot{width:105px;height:91px;margin:0 auto 10px;display:grid;place-items:center;border-radius:28px;background:linear-gradient(145deg,#a27ac2,#4d326b);border:2px solid #d8b8f3;box-shadow:0 8px 0 #281a3b,0 0 30px #ff3dc866;transform:rotate(-4deg);font-size:57px;animation:mascotBob 2.5s ease-in-out infinite}
+@keyframes mascotBob{50%{transform:rotate(4deg) translateY(-7px)}}
+.titleLogo{font-weight:1000;font-size:clamp(30px,9vw,48px);line-height:.98;letter-spacing:-1.5px;text-shadow:0 4px 0 #3c2054,0 0 22px #ff3dc877}
+.titleLogo span{display:block;color:#ffd45c;font-size:.76em;letter-spacing:4px;margin-top:7px}
+.titleTagline{margin:13px 0 20px;color:#d6c4e9;font-size:11px;letter-spacing:1.4px;font-weight:800}
+.menuActions{display:grid;gap:11px;width:min(100%,270px);margin:0 auto}
+.menuButton{min-height:49px;border-radius:13px;border:1px solid #c47de0;background:linear-gradient(100deg,#ff3dc8,#9255ed);font-size:14px;letter-spacing:1.2px;font-weight:1000;box-shadow:0 5px 0 #3b2256,0 0 20px #ff3dc844}
+.menuButton.secondary{background:linear-gradient(100deg,#35244d,#241832);border-color:#745394;color:#eee3ff;box-shadow:0 4px 0 #10091f}
+.menuFooter{margin-top:22px;color:#9f8ab9;font-size:8px;font-weight:900;letter-spacing:2px}
+#menuHelp{display:none;text-align:left}
+#menuHelp h2{margin:0 0 13px;text-align:center;color:#ffd45c;font-size:24px}
+.helpRow{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #ffffff1c;color:#e8dcf4;font-size:12px}
+.helpRow b{color:#55eaff;text-align:right}
+#menuHelp .menuActions{margin-top:18px}
+@media(max-height:620px){.titleCard{padding:14px 18px}.titleMascot{width:70px;height:62px;font-size:40px;margin-bottom:6px}.titleTagline{margin:8px 0 12px}.menuFooter{margin-top:12px}}
+
+</style>
 </head>
 <body>
 <div id="app">
 <div id="consoleShell">
+
+  <div id="titleScreen">
+    <div class="titleCard">
+      <div id="menuHome">
+        <div class="titleEyebrow">★ MUNCHIE DOES SNACKS PRESENTS ★</div>
+        <div class="titleMascot" aria-label="Munchie mascot">🐱🍪</div>
+        <div class="titleLogo">MUNCHIE <span>BRAWLERS</span></div>
+        <div class="titleTagline">SNACK POWER. FIGHTING GLORY.</div>
+        <div class="menuActions">
+          <button class="menuButton" id="menuPlay">▶ START BRAWL</button>
+          <button class="menuButton secondary" id="menuHow">HOW TO PLAY</button>
+        </div>
+        <div class="menuFooter">POCKET EDITION • PRESS START</div>
+      </div>
+      <div id="menuHelp">
+        <div class="titleEyebrow">MDS FIGHTING SYSTEM</div>
+        <h2>HOW TO PLAY</h2>
+        <div class="helpRow"><span>Move</span><b>◀ / ▶ D-PAD</b></div>
+        <div class="helpRow"><span>Jump</span><b>▲ UP</b></div>
+        <div class="helpRow"><span>Crouch / Guard</span><b>▼ DOWN</b></div>
+        <div class="helpRow"><span>Quick attack</span><b>A BUTTON</b></div>
+        <div class="helpRow"><span>Special attack</span><b>B BUTTON</b></div>
+        <div class="menuActions"><button class="menuButton secondary" id="menuBack">← BACK TO TITLE</button></div>
+      </div>
+    </div>
+  </div>
+
   <header class="consoleHeader">
     <div class="brandMark"><div class="logo">MUNCHIE <span>BRAWLERS</span></div><div class="sub">MUNCHIE DOES SNACKS • POCKET EDITION</div></div>
     <div class="powerLight"><span class="munchieSticker" aria-label="Munchie cat-face sticker"><svg viewBox="0 0 64 58" role="img" aria-label="Munchie" xmlns="http://www.w3.org/2000/svg"><path d="M8 23 7 3 23 14Q32 10 41 14L57 3 56 24Q62 40 48 50Q32 62 16 50Q2 40 8 23Z" fill="#a87552" stroke="#382338" stroke-width="3"/><path d="M13 25 11 10 23 19M51 25 53 10 41 19" fill="#d9a27e" stroke="#382338" stroke-width="2"/><path d="M18 28 27 30M37 30 46 28M19 23 26 23M38 23 45 23" stroke="#382338" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="39" rx="12" ry="8" fill="#ead8c8"/><path d="m29 36 6 0-3 4Z" fill="#a85e70"/><path d="M32 40 28 44M32 40 36 44" stroke="#382338" stroke-width="1.8" stroke-linecap="round"/><path d="M30 15 32 24M22 17 25 24M42 17 39 24" stroke="#382338" stroke-width="2.5" stroke-linecap="round"/></svg></span><i></i> ON</div>
@@ -109,7 +160,10 @@ function updateFighter(p,dt,player){if(p.stun>0)p.stun-=dt;if(p.attack>0)p.attac
 function doAttack(p,isPlayer){if(p.attack>0||p.stun>0)return;p.attack=12;let target=p===munchie?sam:munchie;let dx=target.x-p.x;if(Math.abs(dx)<88&&Math.abs(target.y-p.y)<55&&Math.sign(dx)===p.face){target.hp=Math.max(0,target.hp-(isPlayer?8:6));target.stun=9;target.flash=8;burst(target.x,target.y-45,isPlayer?'#ffcf5a':'#55eaff',9);shake=5}}
 function doSpecial(p){if(p.special>0||p.stun>0)return;p.special=240;let target=p===munchie?sam:munchie;let dx=target.x-p.x;if(Math.abs(dx)<180){target.hp=Math.max(0,target.hp-22);target.stun=20;target.flash=12;burst(target.x,target.y-45,p===munchie?'#d65bff':'#ffd45c',28);shake=12}else burst(p.x,p.y-55,'#d65bff',14);$('specialText').textContent='RECHARGING'}
 function frame(now){let dt=Math.min(32,now-last||16);last=now;if(running&&!paused&&!winner){timerAcc+=dt;if(timerAcc>=1000){time=Math.max(0,time-1);timerAcc-=1000}updateFighter(munchie,dt,true);updateFighter(sam,dt,false);if(keys.attack){doAttack(munchie,true);keys.attack=false}if(keys.special){doSpecial(munchie);keys.special=false}if(sam.attack>0&&Math.abs(sam.x-munchie.x)<75&&Math.sign(munchie.x-sam.x)===sam.face&&Math.random()<.025){munchie.hp=Math.max(0,munchie.hp-(keys.down?1:4));munchie.stun=keys.down?2:7;burst(munchie.x,munchie.y-40,'#55eaff',6)}for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--}particles=particles.filter(p=>p.life>0);if(munchie.hp<=0||sam.hp<=0||time<=0){winner=munchie.hp===sam.hp?'DRAW!':munchie.hp>sam.hp?'MUNCHIE WINS!':'CHIZI SAM WINS!';running=false;$('overlay').classList.remove('hidden');$('overlay').querySelector('h1').textContent=winner;$('overlay').querySelector('p').innerHTML='The arena has a winner!<br>Ready for another round?';$('startBtn').textContent='FIGHT AGAIN';burst(W/2,H/2,'#ffd45c',35)}}$('hp1').style.width=munchie.hp+'%';$('hp2').style.width=sam.hp+'%';$('timer').textContent=time;if(shake>0)shake*=.82;ctx.save();if(shake>.5)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);draw();ctx.restore();if(munchie.special>0)$('specialText').textContent=Math.ceil(munchie.special/60)+'s';else $('specialText').textContent='READY';requestAnimationFrame(frame)}
-requestAnimationFrame(frame);$('startBtn').onclick=reset;$('restartBtn').onclick=reset;$('pauseBtn').onclick=()=>{if(!running)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';$('toast').textContent=paused?'PAUSED':'FIGHT!'};function setKey(k,v){if(k in keys)keys[k]=v}document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();setKey(k,false)}))});addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=true;if(['ArrowRight','d','D'].includes(e.key))keys.right=true;if(['ArrowUp','w','W',' '].includes(e.key))keys.jump=true;if(e.key==='j'||e.key==='J')keys.attack=true;if(e.key==='k'||e.key==='K')keys.special=true;if(e.key==='Escape'&&running){paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'}});addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false});
+requestAnimationFrame(frame);$('startBtn').onclick=reset;$('restartBtn').onclick=reset;
+$('menuPlay').onclick=()=>{$('titleScreen').style.display='none';reset()};
+$('menuHow').onclick=()=>{$('menuHome').style.display='none';$('menuHelp').style.display='block'};
+$('menuBack').onclick=()=>{$('menuHelp').style.display='none';$('menuHome').style.display='block'};$('pauseBtn').onclick=()=>{if(!running)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';$('toast').textContent=paused?'PAUSED':'FIGHT!'};function setKey(k,v){if(k in keys)keys[k]=v}document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();setKey(k,false)}))});addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=true;if(['ArrowRight','d','D'].includes(e.key))keys.right=true;if(['ArrowUp','w','W',' '].includes(e.key))keys.jump=true;if(e.key==='j'||e.key==='J')keys.attack=true;if(e.key==='k'||e.key==='K')keys.special=true;if(e.key==='Escape'&&running){paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'}});addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false});
 })();
 </script>
 </body>
