@@ -54,7 +54,7 @@ html,body{min-height:100%;height:100%;overflow:hidden;background:radial-gradient
 button:active{transform:translateY(2px);filter:brightness(1.2)}
 @media(min-width:700px){#app{max-width:520px;padding:14px}#consoleShell{padding:17px 18px 12px}.controllerDeck{min-height:165px}.pad{transform:scale(1.08)}}
 @media(max-height:700px){#consoleShell{gap:7px;padding-top:9px}.controllerDeck{min-height:130px;padding-top:3px}.pad{transform:scale(.9)}#arenaWrap{height:clamp(170px,29vh,230px);min-height:170px}}
-</style>
+ .abButtons .move small{display:block;font-size:7px;line-height:1;color:#fff;margin-top:1px}.systemButtons button{white-space:nowrap}</style>
 </head>
 <body>
 <div id="app">
@@ -81,7 +81,7 @@ button:active{transform:translateY(2px);filter:brightness(1.2)}
     </div>
     <div class="actionSide">
       <div class="abButtons">
-        <button class="move buttonB special" data-key="special" aria-label="Special attack">B</button>
+        <button class="move buttonB special" data-key="special" aria-label="Special attack">B<small id="specialText">READY</small></button>
         <button class="move buttonA" data-key="attack" aria-label="Quick attack">A</button>
       </div>
       <div class="buttonLabels"><span>SPECIAL</span><span>ATTACK</span></div>
@@ -91,7 +91,7 @@ button:active{transform:translateY(2px);filter:brightness(1.2)}
   </div>
   <div class="consoleBottom"><span>CHIZU MUNCHIE™</span><span>SNACK POWERED</span></div>
 </div>
-</div></div>
+</div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');const $=id=>document.getElementById(id);
