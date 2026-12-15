@@ -78,6 +78,11 @@ button:active{transform:translateY(2px);filter:brightness(1.2)}
 #menuHelp .menuActions{margin-top:18px}
 @media(max-height:620px){.titleCard{padding:14px 18px}.titleMascot{width:70px;height:62px;font-size:40px;margin-bottom:6px}.titleTagline{margin:8px 0 12px}.menuFooter{margin-top:12px}}
 
+
+/* Keep the title overlay inside the handheld shell so mobile overflow cannot clip it */
+#consoleShell{position:relative}
+#titleScreen{position:absolute;inset:0;z-index:50;border-radius:inherit;min-height:100%;overflow-y:auto}
+
 </style>
 </head>
 <body>
