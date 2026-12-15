@@ -219,14 +219,14 @@ function audioNode(type,freq,when,duration,volume,wave='sine',endFreq=null){
  osc.type=wave;osc.frequency.setValueAtTime(freq,when);
  if(endFreq!==null)osc.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),when+duration);
  gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),when+.008);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
- osc.connect(gain);gain.connect(audioCtx.destination);osc.start(when);osc.stop(when+duration+.03);
+ osc.connect(gain);gain.connect(audioCtx._master||audioCtx.destination);osc.start(when);osc.stop(when+duration+.03);
 }
 function noiseHit(when,duration,volume,cutoff){
  if(!audioCtx)return;const size=Math.floor(audioCtx.sampleRate*duration),buffer=audioCtx.createBuffer(1,size,audioCtx.sampleRate),data=buffer.getChannelData(0);
  for(let i=0;i<size;i++)data[i]=(Math.random()*2-1)*(1-i/size);
  const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
  src.buffer=buffer;filter.type='highpass';filter.frequency.value=cutoff;gain.gain.setValueAtTime(volume,when);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
- src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);src.start(when);src.stop(when+duration);
+ src.connect(filter);filter.connect(gain);gain.connect(audioCtx._master||audioCtx.destination);src.start(when);src.stop(when+duration);
 }
 function musicStep(t){
  const s=step%16,bar=Math.floor(step/16)%4;
@@ -242,8 +242,7 @@ function musicStep(t){
 function scheduleMusic(){if(!audioCtx||!musicEnabled)return;while(nextMusicTime<audioCtx.currentTime+.18){musicStep(nextMusicTime);nextMusicTime+=stepTime}}
 async function startMusic(){
  if(!musicEnabled)return;
- try{if(!audioCtx){audioCtx=new(window.AudioContext||window.webkitAudioContext)();const master=audioCtx.createGain(),comp=audioCtx.createDynamicsCompressor();master.gain.value=.78;comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.18;master.connect(comp);comp.connect(audioCtx.destination);/* Route all generated voices through the compressed master bus. */audioCtx._master=master;audioCtx._destination=audioCtx.destination;
- const originalConnect=AudioNode.prototype.connect;/* keep standard WebAudio routing; browser output is limited by device volume */ }
+ try{if(!audioCtx){audioCtx=new(window.AudioContext||window.webkitAudioContext)();const master=audioCtx.createGain(),comp=audioCtx.createDynamicsCompressor();master.gain.value=.78;comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.18;master.connect(comp);comp.connect(audioCtx.destination);/* Route all generated voices through the compressed master bus. */audioCtx._master=master; }
  if(audioCtx.state==='suspended')await audioCtx.resume();
  if(!musicTimer){nextMusicTime=audioCtx.currentTime+.05;musicTimer=setInterval(scheduleMusic,70)}
  }catch(e){$('musicToggle').textContent='♫ AUDIO UNAVAILABLE'}
