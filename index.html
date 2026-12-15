@@ -1,314 +1,54 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10091f">
 <title>Munchie Brawlers</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#090514;color:white;
- font-family:Arial,sans-serif;text-align:center;
- overflow-x:hidden;touch-action:pan-y;
-}
-header{
- padding:15px;background:linear-gradient(90deg,#6d19c7,#170b32);
- border-bottom:2px solid #d05aff;
-}
-h1{margin:0;font-size:28px;text-shadow:0 0 15px #d05aff}
-#status{color:#d8a5ff;font-size:12px;margin-top:5px}
-.game{max-width:850px;margin:auto;padding:12px}
-.hud{display:flex;gap:12px;align-items:center;margin:12px 0}
-.player{flex:1;min-width:0}
-.name{font-weight:bold;margin-bottom:6px}
-.health{height:17px;background:#382c46;border:2px solid white;border-radius:20px;overflow:hidden}
-.fill{height:100%;width:100%;transition:width .2s}
-#munchieHP{background:linear-gradient(90deg,#a300ff,#ec74ff)}
-#samHP{background:linear-gradient(90deg,#ff8b23,#ffdf55)}
-#timer{font-size:23px;font-weight:bold}
-canvas{
- display:block;width:100%;height:auto;
- background:#140b28;border:2px solid #b54cff;
- border-radius:12px;box-shadow:0 0 20px #8c27d8;
-}
-#message{min-height:24px;color:#e9bdff;font-weight:bold;margin:10px}
-.controls{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
-.pad,.attacks{display:flex;gap:7px;flex-wrap:wrap}
-button{
- color:white;background:#28123e;border:2px solid #a94cff;
- border-radius:12px;padding:15px 12px;
- font-size:15px;font-weight:bold;min-width:55px;
- box-shadow:0 0 8px #6822a0;touch-action:none;
-}
-button:active{background:#9a35d7;transform:scale(.95)}
-.special{background:#681d8c}
-#restart{margin-top:14px;background:#8b28bb}
-small{color:#bca8d0}
-@media(max-width:520px){
- .controls{flex-direction:column}
- .pad,.attacks{justify-content:center}
- button{flex:1;padding:17px 8px}
-}
+:root{--bg:#10091f;--panel:#1b1230;--pink:#ff3dc8;--gold:#ffd45c;--cyan:#48e7ff;--muted:#b7a9d0}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#35205b 0%,#10091f 65%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:1000px;margin:auto;padding:10px;gap:8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px}
+.logo{font-weight:1000;letter-spacing:1px;font-size:clamp(17px,4vw,25px);text-shadow:0 0 18px #ff3dc8}.logo span{color:var(--gold)}.sub{font-size:10px;color:var(--muted);letter-spacing:2px}
+button{border:1px solid #7656a5;background:linear-gradient(180deg,#352252,#211532);color:#fff;border-radius:12px;padding:10px 13px;font-weight:800;box-shadow:0 4px 0 #10091f;touch-action:manipulation}button:active{transform:translateY(2px);box-shadow:0 2px 0 #10091f}
+#hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:9px}.fighter{min-width:0;background:#1a112c;border:1px solid #523b70;border-radius:13px;padding:8px}.fighter.right{text-align:right}.name{font-size:13px;font-weight:950;white-space:nowrap}.tag{font-size:9px;color:var(--muted);letter-spacing:1px}
+.health{height:12px;border-radius:20px;background:#4b243f;overflow:hidden;margin-top:6px;border:1px solid #8c527a}.fill{height:100%;width:100%;background:linear-gradient(90deg,#ff3d7f,#ffca61);transition:width .2s}.right .fill{margin-left:auto;background:linear-gradient(90deg,#48e7ff,#927aff)}
+#timer{font-size:24px;font-weight:1000;color:var(--gold);text-shadow:0 0 14px #ffb52e}
+#arenaWrap{position:relative;flex:1;min-height:220px;border:2px solid #714d9a;border-radius:18px;overflow:hidden;box-shadow:0 0 28px #9d35d955,inset 0 0 30px #000;background:#160d28}canvas{width:100%;height:100%;display:block}
+#toast{position:absolute;left:50%;top:13px;transform:translateX(-50%);padding:8px 14px;background:#160d28dd;border:1px solid #a56ad1;border-radius:20px;font-size:12px;font-weight:900;white-space:nowrap;pointer-events:none}
+#overlay{position:absolute;inset:0;background:#10091fce;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}#overlay.hidden{display:none}.modal{max-width:360px;background:#211532;border:1px solid #8e61b6;border-radius:20px;padding:22px;box-shadow:0 0 35px #ff3dc855}.modal h1{margin:0 0 8px;color:var(--gold);font-size:27px}.modal p{color:#d7c9e9;font-size:13px;line-height:1.5}.modal button{background:linear-gradient(90deg,#ff3dc8,#8e5cff);border:0;padding:13px 22px}
+#bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}#hint{font-size:10px;color:var(--muted)}
+#controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;padding-bottom:3px}.pad,.moves{display:flex;gap:7px;align-items:center;justify-content:center}.ctrl{width:clamp(48px,13vw,66px);height:54px;font-size:20px;padding:0;border-radius:15px;user-select:none}.move{height:54px;min-width:clamp(58px,16vw,78px);font-size:11px;padding:4px;border-color:#a14d9b}.move.special{background:linear-gradient(180deg,#7c2c86,#3b1d58);border-color:#ff70df;color:#fff}.move small{display:block;font-size:8px;color:#e9c8f4}
+@media(min-width:700px){#app{padding:16px}#controls{max-width:600px;width:100%;margin:0 auto}.ctrl{height:60px}.move{height:60px}}
 </style>
 </head>
 <body>
-<header>
-<h1>⚡ MUNCHIE BRAWLERS ⚡</h1>
-<div id="status">VERSION 1 • THE FIRST SHOWDOWN</div>
-</header>
-
-<div class="game">
-<div class="hud">
- <div class="player">
-  <div class="name">🐱 CHIZU MUNCHIE</div>
-  <div class="health"><div id="munchieHP" class="fill"></div></div>
- </div>
- <div id="timer">99</div>
- <div class="player">
-  <div class="name">CHIZI SAM 🐱</div>
-  <div class="health"><div id="samHP" class="fill"></div></div>
- </div>
+<div id="app">
+<header><div><div class="logo">MUNCHIE <span>BRAWLERS</span></div><div class="sub">SNACK FIGHT LEAGUE • V1.1</div></div><button id="pauseBtn">Ⅱ PAUSE</button></header>
+<section id="hud"><div class="fighter"><div class="name">🐱 CHIZU MUNCHIE</div><div class="tag">THE SNACK BOSS</div><div class="health"><div id="hp1" class="fill"></div></div></div><div id="timer">99</div><div class="fighter right"><div class="name">CHIZI SAM 👑</div><div class="tag">THE CROWNED RIVAL</div><div class="health"><div id="hp2" class="fill"></div></div></div></section>
+<div id="arenaWrap"><canvas id="game"></canvas><div id="toast">FIGHT!</div><div id="overlay"><div class="modal"><h1>MUNCHIE BRAWLERS</h1><p>One arena. Two rivals. Unlimited snack-fueled chaos.<br><b>Move:</b> ◀ ▶ &nbsp; <b>Jump:</b> ▲<br><b>Attack:</b> hit &nbsp; <b>Special:</b> special</p><button id="startBtn">START BRAWL</button></div></div></div>
+<div id="bottom"><span id="hint">Move with ◀ ▶ • Jump with ▲</span><button id="restartBtn">↻ REMATCH</button></div>
+<section id="controls"><div class="pad"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button><button class="ctrl" data-key="jump">▲</button></div><div class="moves"><button class="move" data-key="attack">HIT<small>QUICK PAW</small></button><button class="move special" data-key="special">SPECIAL<small id="specialText">READY</small></button></div></section>
 </div>
-
-<canvas id="arena" width="800" height="420"></canvas>
-<div id="message">MUNCHIE DOES SNACKS! FIGHT!</div>
-
-<div class="controls">
- <div class="pad">
-  <button data-key="left">◀</button>
-  <button data-key="right">▶</button>
-  <button data-key="jump">JUMP</button>
- </div>
- <div class="attacks">
-  <button data-key="attack">ATTACK</button>
-  <button data-key="special" class="special">SPECIAL</button>
- </div>
-</div>
-<button id="restart">↻ REMATCH</button>
-<p><small>Move, jump, attack and unleash your special move!</small></p>
-</div>
-
 <script>
-const canvas=document.getElementById("arena");
-const ctx=canvas.getContext("2d");
-const keys={};
-let gameOver=false,time=99;
-let timerInterval;
-
-function cat(x,y,color,name,side){
- return {
-  x,y,vx:0,vy:0,hp:100,max:100,
-  color,name,side,ground:330,
-  attackCooldown:0,specialCooldown:0,
-  facing:side===1?1:-1,
-  attacking:0
- };
-}
-let munchie,sam;
-
-function reset(){
- munchie=cat(170,330,"#a76b42","MUNCHIE",1);
- sam=cat(630,330,"#f0b77b","CHIZI SAM",-1);
- gameOver=false;time=99;
- document.getElementById("message").textContent="MUNCHIE DOES SNACKS! FIGHT!";
- document.getElementById("status").textContent="VERSION 1 • THE FIRST SHOWDOWN";
- updateHUD();
- clearInterval(timerInterval);
- timerInterval=setInterval(()=>{
-  if(!gameOver){
-   time--;
-   if(time<=0)endGame();
-  }
- },1000);
-}
-function updateHUD(){
- document.getElementById("munchieHP").style.width=munchie.hp+"%";
- document.getElementById("samHP").style.width=sam.hp+"%";
- document.getElementById("timer").textContent=time;
-}
-function endGame(){
- if(gameOver)return;
- gameOver=true;
- let winner=munchie.hp>sam.hp?"MUNCHIE WINS!":sam.hp>munchie.hp?"CHIZI SAM WINS!":"DRAW!";
- document.getElementById("message").textContent="🏆 "+winner;
- document.getElementById("status").textContent="MATCH COMPLETE";
-}
-function drawCat(p){
- ctx.save();
- ctx.translate(p.x,p.y);
- ctx.scale(p.facing,1);
-
- // Tail
- ctx.strokeStyle=p.color;ctx.lineWidth=13;
- ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(-15,-8);
- ctx.quadraticCurveTo(-55,-50,-42,-65);ctx.stroke();
-
- // Body
- ctx.fillStyle=p.color;
- ctx.beginPath();ctx.ellipse(0,-24,38,29,0,0,Math.PI*2);ctx.fill();
-
- // Head
- ctx.beginPath();ctx.arc(15,-68,32,0,Math.PI*2);ctx.fill();
-
- // Ears
- ctx.beginPath();
- ctx.moveTo(-5,-87);ctx.lineTo(-13,-119);ctx.lineTo(12,-99);
- ctx.moveTo(28,-98);ctx.lineTo(51,-119);ctx.lineTo(48,-82);
- ctx.fill();
-
- // Munchie forehead stripes
- if(p===munchie){
-  ctx.strokeStyle="#332018";ctx.lineWidth=5;
-  for(let i=0;i<3;i++){
-   ctx.beginPath();ctx.moveTo(5+i*11,-92);
-   ctx.lineTo(10+i*11,-82);ctx.stroke();
-  }
- }
- // Face
- ctx.fillStyle="white";
- ctx.beginPath();ctx.ellipse(29,-59,15,10,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#1b1024";
- ctx.beginPath();ctx.arc(20,-73,4,0,Math.PI*2);
- ctx.arc(40,-73,4,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#e98c9b";
- ctx.beginPath();ctx.arc(31,-60,4,0,Math.PI*2);ctx.fill();
-
- // Collar
- if(p===munchie){
-  ctx.strokeStyle="#a73dff";ctx.lineWidth=6;
-  ctx.beginPath();ctx.arc(8,-46,18,.2,2.8);ctx.stroke();
- }
- ctx.restore();
-
- if(p.attacking>0){
-  ctx.strokeStyle="#f6a9ff";ctx.lineWidth=5;
-  ctx.beginPath();
-  ctx.arc(p.x+p.facing*35,p.y-55,28,-1,1);
-  ctx.stroke();
- }
-}
-
-function drawArena(){
- ctx.clearRect(0,0,800,420);
- let g=ctx.createLinearGradient(0,0,0,420);
- g.addColorStop(0,"#21103f");
- g.addColorStop(1,"#090617");
- ctx.fillStyle=g;ctx.fillRect(0,0,800,420);
-
- // Neon background
- ctx.strokeStyle="rgba(195,83,255,.2)";
- for(let x=0;x<800;x+=50){
-  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,420);ctx.stroke();
- }
- for(let y=20;y<420;y+=50){
-  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke();
- }
- ctx.fillStyle="#29113e";
- ctx.fillRect(0,360,800,60);
- ctx.strokeStyle="#d34cff";ctx.lineWidth=4;
- ctx.beginPath();ctx.moveTo(0,360);ctx.lineTo(800,360);ctx.stroke();
-
- ctx.fillStyle="#fff";
- ctx.font="bold 22px Arial";
- ctx.textAlign="center";
- ctx.fillText("MUNCHIE BRAWLERS",400,45);
- ctx.font="14px Arial";
- ctx.fillStyle="#c69be8";
- ctx.fillText("THE NEON SNACK ARENA",400,70);
-
- drawCat(munchie);drawCat(sam);
-}
-
-function damage(target,amount){
- target.hp=Math.max(0,target.hp-amount);
- updateHUD();
- if(target.hp<=0)endGame();
-}
-function movePlayer(p,other,control){
- if(gameOver)return;
- let left=control==="player"?keys.left:false;
- let right=control==="player"?keys.right:false;
- if(left){p.vx=-4;p.facing=-1;}
- else if(right){p.vx=4;p.facing=1;}
- else p.vx*=.75;
-
- if(control==="bot"){
-  let distance=p.x-other.x;
-  p.facing=distance>0?-1:1;
-  if(Math.abs(distance)>90)p.vx=distance>0?-2.3:2.3;
-  else p.vx=0;
-  if(Math.abs(distance)<110 && Math.random()<.035)attack(p,other,12);
-  if(Math.random()<.003 && p.y>=330)p.vy=-13;
- }
-
- if(control==="player"&&keys.jump&&p.y>=330)p.vy=-13;
-
- p.x+=p.vx;p.y+=p.vy;
- p.vy+=.65;
- if(p.y>330){p.y=330;p.vy=0;}
- p.x=Math.max(45,Math.min(755,p.x));
- if(p.attackCooldown>0)p.attackCooldown--;
- if(p.specialCooldown>0)p.specialCooldown--;
- if(p.attacking>0)p.attacking--;
-}
-function attack(p,target,amount){
- if(gameOver||p.attackCooldown>0)return;
- if(Math.abs(p.x-target.x)<105&&Math.abs(p.y-target.y)<90){
-  damage(target,amount);
-  document.getElementById("message").textContent=p.name+" landed a hit!";
-  p.attacking=12;
- }
- p.attackCooldown=28;
-}
-function special(p,target){
- if(gameOver||p.specialCooldown>0)return;
- if(Math.abs(p.x-target.x)<180){
-  damage(target,25);
-  document.getElementById("message").textContent=
-   p.name+" unleashed a SPECIAL MOVE!";
-  p.attacking=20;
- }else{
-  document.getElementById("message").textContent="Get closer to unleash your special!";
- }
- p.specialCooldown=180;
-}
-
-function loop(){
- movePlayer(munchie,sam,"player");
- movePlayer(sam,munchie,"bot");
- drawArena();
- requestAnimationFrame(loop);
-}
-document.querySelectorAll("button[data-key]").forEach(btn=>{
- const key=btn.dataset.key;
- btn.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  if(key==="attack")attack(munchie,sam,12);
-  else if(key==="special")special(munchie,sam);
-  else keys[key]=true;
- });
- ["pointerup","pointercancel","pointerleave"].forEach(ev=>{
-  btn.addEventListener(ev,()=>keys[key]=false);
- });
-});
-document.addEventListener("keydown",e=>{
- if(["ArrowLeft","a"].includes(e.key))keys.left=true;
- if(["ArrowRight","d"].includes(e.key))keys.right=true;
- if([" ","ArrowUp","w"].includes(e.key))keys.jump=true;
- if(e.key==="j")attack(munchie,sam,12);
- if(e.key==="k")special(munchie,sam);
-});
-document.addEventListener("keyup",e=>{
- if(["ArrowLeft","a"].includes(e.key))keys.left=false;
- if(["ArrowRight","d"].includes(e.key))keys.right=false;
- if([" ","ArrowUp","w"].includes(e.key))keys.jump=false;
-});
-document.getElementById("restart").onclick=reset;
-reset();
-loop();
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');const $=id=>document.getElementById(id);
+let W=800,H=420,last=0,running=false,paused=false,time=99,timerAcc=0,shake=0,particles=[],winner='';
+const keys={left:false,right:false,jump:false,attack:false,special:false};const floor=()=>H-62;
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=Math.max(320,r.width);H=Math.max(220,r.height);canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0)}addEventListener('resize',resize);resize();
+function fighter(x,side){return{x,y:floor(),vx:0,vy:0,side,hp:100,max:100,face:side===1?1:-1,onGround:true,attack:0,special:0,stun:0,flash:0,walk:0}}
+let munchie=fighter(W*.25,1),sam=fighter(W*.75,-1);
+function reset(){munchie=fighter(W*.25,1);sam=fighter(W*.75,-1);time=99;timerAcc=0;particles=[];winner='';running=true;paused=false;$('overlay').classList.add('hidden');$('toast').textContent='FIGHT!';$('specialText').textContent='READY';$('pauseBtn').textContent='Ⅱ PAUSE'}
+function burst(x,y,color,n=12){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:25+Math.random()*15,color})}
+function drawCat(p,name){const x=p.x,y=p.y,dir=p.face;ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.fillStyle='#05030b88';ctx.beginPath();ctx.ellipse(0,0,35,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=name==='m'?'#9b6848':'#e5a65e';ctx.strokeStyle='#28162c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,-28,29,23,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=name==='m'?'#b98159':'#f5c17c';ctx.beginPath();ctx.ellipse(4,-20,17,12,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=name==='m'?'#8b573c':'#d58b43';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-22,-30);ctx.quadraticCurveTo(-43,-44,-34,-60);ctx.stroke();ctx.fillStyle=name==='m'?'#a87350':'#efb36e';ctx.beginPath();ctx.arc(0,-63,25,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-19,-78);ctx.lineTo(-23,-101);ctx.lineTo(-5,-88);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(9,-86);ctx.lineTo(22,-101);ctx.lineTo(22,-77);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle=name==='m'?'#3b2630':'#a85d2e';ctx.lineWidth=3;if(name==='m'){for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(i*9,-85);ctx.lineTo(i*7,-76);ctx.stroke()}ctx.beginPath();ctx.moveTo(-20,-62);ctx.lineTo(-13,-57);ctx.moveTo(20,-62);ctx.lineTo(13,-57);ctx.stroke()}else{ctx.beginPath();ctx.moveTo(-9,-84);ctx.lineTo(-5,-77);ctx.moveTo(8,-84);ctx.lineTo(5,-77);ctx.stroke()}ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-9,-66,3.5,0,7);ctx.arc(9,-66,3.5,0,7);ctx.fill();ctx.fillStyle='#201324';ctx.beginPath();ctx.arc(-8,-66,1.7,0,7);ctx.arc(10,-66,1.7,0,7);ctx.fill();ctx.fillStyle='#f2a0a8';ctx.beginPath();ctx.moveTo(-3,-58);ctx.lineTo(3,-58);ctx.lineTo(0,-54);ctx.fill();ctx.strokeStyle='#402632';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-54);ctx.lineTo(-4,-51);ctx.moveTo(0,-54);ctx.lineTo(4,-51);ctx.stroke();if(name==='m'){ctx.strokeStyle='#7b3ed0';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-17,-39);ctx.lineTo(17,-39);ctx.stroke();ctx.fillStyle='#ffdb62';ctx.font='bold 8px system-ui';ctx.fillText('M',-3,-36)}else{ctx.fillStyle='#ffd75a';ctx.beginPath();ctx.moveTo(-13,-87);ctx.lineTo(-9,-99);ctx.lineTo(-3,-90);ctx.lineTo(4,-101);ctx.lineTo(10,-87);ctx.closePath();ctx.fill();ctx.strokeStyle='#8d5a19';ctx.stroke()}if(p.attack>0){ctx.strokeStyle='#f4d0b0';ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(15,-32);ctx.lineTo(42,-43);ctx.stroke()}ctx.restore()}
+function draw(){ctx.clearRect(0,0,W,H);let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#26133f');grad.addColorStop(1,'#10091f');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);for(let i=0;i<12;i++){let bw=35+(i*17%43),bh=45+(i*31%100),bx=i*W/11;ctx.fillStyle=i%2?'#392354':'#2b1a43';ctx.fillRect(bx,floor()-bh-8,bw,bh);ctx.fillStyle='#ff56ce55';for(let yy=floor()-bh+8;yy<floor()-12;yy+=17)for(let xx=bx+8;xx<bx+bw-5;xx+=14)ctx.fillRect(xx,yy,5,6)}ctx.fillStyle='#4a2b66';ctx.fillRect(0,floor(),W,H-floor());ctx.fillStyle='#a34bd2';ctx.fillRect(0,floor(),W,3);ctx.strokeStyle='#9a58c955';for(let x=0;x<W;x+=45){ctx.beginPath();ctx.moveTo(x,floor());ctx.lineTo(x+15,H);ctx.stroke()}ctx.globalAlpha=.12;ctx.fillStyle='#ffd45c';ctx.font='900 48px system-ui';ctx.textAlign='center';ctx.fillText('MDS',W/2,H*.48);ctx.globalAlpha=1;drawCat(munchie,'m');drawCat(sam,'s');for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();ctx.globalAlpha=1}}
+function updateFighter(p,dt,player){if(p.stun>0)p.stun-=dt;if(p.attack>0)p.attack-=dt;if(p.flash>0)p.flash-=dt;if(p.special>0)p.special-=dt;let move=0;if(player){if(keys.left)move--;if(keys.right)move++}else{let dist=munchie.x-p.x;if(Math.abs(dist)>75)move=Math.sign(dist);if(Math.abs(dist)<110&&Math.random()<.035&&!p.attack)doAttack(p,false)}p.vx=move*(player?3.4:2.6);if(move)p.walk+=dt*.015;if(player&&keys.jump&&p.onGround){p.vy=-10.5;p.onGround=false;keys.jump=false}p.x+=p.vx;p.y+=p.vy;p.vy+=.48;if(p.y>=floor()){p.y=floor();p.vy=0;p.onGround=true}p.x=Math.max(34,Math.min(W-34,p.x));if(p.stun>0)p.vx=0;p.face=p.side===1?1:-1}
+function doAttack(p,isPlayer){if(p.attack>0||p.stun>0)return;p.attack=12;let target=p===munchie?sam:munchie;let dx=target.x-p.x;if(Math.abs(dx)<88&&Math.abs(target.y-p.y)<55&&Math.sign(dx)===p.face){target.hp=Math.max(0,target.hp-(isPlayer?8:6));target.stun=9;target.flash=8;burst(target.x,target.y-45,isPlayer?'#ffcf5a':'#55eaff',9);shake=5}}
+function doSpecial(p){if(p.special>0||p.stun>0)return;p.special=240;let target=p===munchie?sam:munchie;let dx=target.x-p.x;if(Math.abs(dx)<180){target.hp=Math.max(0,target.hp-22);target.stun=20;target.flash=12;burst(target.x,target.y-45,p===munchie?'#d65bff':'#ffd45c',28);shake=12}else burst(p.x,p.y-55,'#d65bff',14);$('specialText').textContent='RECHARGING'}
+function frame(now){let dt=Math.min(32,now-last||16);last=now;if(running&&!paused&&!winner){timerAcc+=dt;if(timerAcc>=1000){time=Math.max(0,time-1);timerAcc-=1000}updateFighter(munchie,dt,true);updateFighter(sam,dt,false);if(keys.attack){doAttack(munchie,true);keys.attack=false}if(keys.special){doSpecial(munchie);keys.special=false}if(sam.attack>0&&Math.abs(sam.x-munchie.x)<75&&Math.sign(munchie.x-sam.x)===sam.face&&Math.random()<.025){munchie.hp=Math.max(0,munchie.hp-4);munchie.stun=7;burst(munchie.x,munchie.y-40,'#55eaff',6)}for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--}particles=particles.filter(p=>p.life>0);if(munchie.hp<=0||sam.hp<=0||time<=0){winner=munchie.hp===sam.hp?'DRAW!':munchie.hp>sam.hp?'MUNCHIE WINS!':'CHIZI SAM WINS!';running=false;$('overlay').classList.remove('hidden');$('overlay').querySelector('h1').textContent=winner;$('overlay').querySelector('p').innerHTML='The arena has a winner!<br>Ready for another round?';$('startBtn').textContent='FIGHT AGAIN';burst(W/2,H/2,'#ffd45c',35)}}$('hp1').style.width=munchie.hp+'%';$('hp2').style.width=sam.hp+'%';$('timer').textContent=time;if(shake>0)shake*=.82;ctx.save();if(shake>.5)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);draw();ctx.restore();if(munchie.special>0)$('specialText').textContent=Math.ceil(munchie.special/60)+'s';else $('specialText').textContent='READY';requestAnimationFrame(frame)}
+requestAnimationFrame(frame);$('startBtn').onclick=reset;$('restartBtn').onclick=reset;$('pauseBtn').onclick=()=>{if(!running)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';$('toast').textContent=paused?'PAUSED':'FIGHT!'};function setKey(k,v){if(k in keys)keys[k]=v}document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();setKey(k,false)}))});addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=true;if(['ArrowRight','d','D'].includes(e.key))keys.right=true;if(['ArrowUp','w','W',' '].includes(e.key))keys.jump=true;if(e.key==='j'||e.key==='J')keys.attack=true;if(e.key==='k'||e.key==='K')keys.special=true;if(e.key==='Escape'&&running){paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'}});addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false});
+})();
 </script>
 </body>
 </html>
-
