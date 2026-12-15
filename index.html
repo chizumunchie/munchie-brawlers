@@ -549,7 +549,7 @@ function updateOpponentAI(bot,player,dt){
   bot.guard=false;
  }
  // Punish the player's recovery immediately after the bot blocks their special.
- if(bot.blockedSpecial&&player.recovery>0){
+ if(player.blockedSpecial&&player.recovery>0){
   ai.state='punish';
   if(distance<=105)beginAttack(bot,'quick');
   else if(distance<=190&&bot.special<=0)beginAttack(bot,'special');
