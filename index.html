@@ -518,42 +518,75 @@ function beginAttack(p,type){
 function doAttack(p,isPlayer){return beginAttack(p,'quick')}
 function doSpecial(p){if(beginAttack(p,'special'))$('specialText').textContent='RECHARGING'}
 function updateOpponentAI(bot,player,dt){
- const ai=bot.ai,cfg=DIFFICULTIES[opponentDifficulty],distance=Math.abs(player.x-bot.x),toward=Math.sign(player.x-bot.x),low=bot.hp<=cfg.retreatHealth;
- ai.move=0;bot.guard=false;
- if(bot.stun>0||bot.currentAttack||bot.recovery>0)return;
+ const ai=bot.ai,cfg=DIFFICULTIES[opponentDifficulty];
+ const dx=player.x-bot.x,distance=Math.abs(dx),toward=Math.sign(dx);
+ const low=bot.hp<=cfg.retreatHealth;
+ ai.move=0;
+ // A fighter cannot make a fresh decision while committed to an attack or stun.
+ if(bot.stun>0||bot.currentAttack||bot.recovery>0){bot.guard=false;return}
  const threat=player.currentAttack&&player.currentAttack.phase==='startup'?player.currentAttack:null;
- if(threat&&threat.id!==ai.lastThreatId){ai.lastThreatId=threat.id;ai.reactionRemaining=cfg.reaction}
+ if(threat&&threat.id!==ai.lastThreatId){
+  ai.lastThreatId=threat.id;
+  ai.reactionRemaining=cfg.reaction;
+  ai.defenseChosen=false;
+ }
  if(threat){
   ai.reactionRemaining=Math.max(0,ai.reactionRemaining-dt);
-  if(ai.reactionRemaining===0&&Math.random()<cfg.guardChance){
-   if((threat.type==='low'||threat.type==='projectile')&&Math.random()<cfg.jumpChance){ai.state='jump';if(bot.onGround){bot.vy=-10.5;bot.onGround=false}return}
-   ai.state='guard';bot.guard=true;return;
+  // Decide once per incoming move, then hold the defense through its impact.
+  if(ai.reactionRemaining<=0&&!ai.defenseChosen){
+   ai.defenseChosen=true;
+   const shouldJump=(threat.type==='low'||threat.type==='projectile')&&Math.random()<cfg.jumpChance;
+   if(shouldJump&&bot.onGround){
+    ai.state='jump';bot.guard=false;bot.vy=-10.5;bot.onGround=false;return;
+   }
+   if(Math.random()<cfg.guardChance){
+    ai.state='guard';bot.guard=true;return;
+   }
   }
+  if(ai.defenseChosen&&bot.guard){ai.state='guard';return}
+ }else{
+  ai.defenseChosen=false;
+  bot.guard=false;
  }
- if(player.blockedSpecial&&player.recovery>0){
+ // Punish the player's recovery immediately after the bot blocks their special.
+ if(bot.blockedSpecial&&player.recovery>0){
   ai.state='punish';
-  if(distance<100)doAttack(bot,false);else if(distance<190&&bot.special<=0)doSpecial(bot);else ai.move=toward;
+  if(distance<=105)beginAttack(bot,'quick');
+  else if(distance<=190&&bot.special<=0)beginAttack(bot,'special');
+  else ai.move=toward;
   return;
  }
- if(low&&cfg.retreatHealth>0&&distance<155){ai.state='retreat';ai.move=-toward;return}
+ // Low-health retreat is deliberate, not a random movement choice.
+ if(low&&distance<165){ai.state='retreat';ai.move=-toward;return}
+ // Complete an A -> B sequence only after the quick attack has recovered.
  if(ai.comboQueued){
   ai.comboTimer-=dt;
-  if(ai.comboTimer<=0&&bot.special<=0&&distance<190){ai.comboQueued=false;ai.state='combo';doSpecial(bot);return}
+  if(ai.comboTimer<=0&&!bot.currentAttack&&bot.special<=0&&distance<195){
+   ai.comboQueued=false;ai.state='combo';beginAttack(bot,'special');return;
+  }
  }
- if(distance>125){
+ // Sweet occasionally hesitates. Other difficulties keep pressure on.
+ if(ai.decisionTimer>0)ai.decisionTimer-=dt;
+ if(distance>118){
   ai.state='approach';ai.move=toward;
-  if(distance<205&&bot.special<=0&&!threat&&Math.random()<cfg.aggression*.018)doSpecial(bot);
+  if(distance<195&&bot.special<=0&&!threat&&opponentDifficulty!=='sweet'&&ai.decisionTimer<=0){
+   beginAttack(bot,'special');ai.decisionTimer=opponentDifficulty==='spicy'?650:1050;
+  }
   return;
  }
- if(distance<88){
+ if(distance<=94){
   ai.state='attack';
-  if(!threat&&Math.random()<cfg.aggression*.035){
-   if(beginAttack(bot,'quick')&&Math.random()<cfg.comboChance){ai.comboQueued=true;ai.comboTimer=390}
+  if(ai.decisionTimer<=0&&!threat){
+   if(beginAttack(bot,'quick')){
+    const chain=Math.random()<cfg.comboChance;
+    if(chain){ai.comboQueued=true;ai.comboTimer=420}
+    ai.decisionTimer=opponentDifficulty==='spicy'?260:opponentDifficulty==='salty'?430:720;
+   }
   }
   return;
  }
  ai.state='keepDistance';ai.move=toward;
- if(Math.random()<cfg.pauseChance){ai.state='wait';ai.move=0}
+ if(opponentDifficulty==='sweet'&&Math.random()<cfg.pauseChance){ai.state='wait';ai.move=0}
 }
 function updateFighter(p,dt,player){
  advanceCombat(p,dt);let move=0;
