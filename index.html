@@ -313,6 +313,7 @@ function toggleMusic(){
 }
 let W=800,H=420,last=0,running=false,paused=false,time=99,timerAcc=0,shake=0,particles=[],winner='';
 const ARENA_WIDTH=()=>W*2.5;const camera={x:0,zoom:1};
+const QUICK_ATTACK_RANGE=88,SPECIAL_ATTACK_RANGE=190,APPROACH_RANGE=QUICK_ATTACK_RANGE*1.35;
 
 const CHARACTERS=[
 {id:'munchie',name:'CHIZU MUNCHIE',role:'THE SNACK BOSS',emoji:'🐱',color:'#a87552'},
@@ -355,9 +356,9 @@ function renderRoster(){
 const keys={left:false,right:false,up:false,down:false,jump:false,attack:false,special:false};const floor=()=>H-62;
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=Math.max(320,r.width);H=Math.max(220,r.height);canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);camera.x=Math.max(0,Math.min(ARENA_WIDTH()-W,camera.x))}addEventListener('resize',resize);resize();
 let attackSerial=0;
-function fighter(x,side,character){return{x,y:floor(),vx:0,vy:0,side,character,hp:100,max:100,face:side===1?1:-1,onGround:true,attack:0,special:0,stun:0,flash:0,walk:0,recovery:0,currentAttack:null,guard:false,blockedSpecial:false,ai:{state:'approach',reactionRemaining:0,lastThreatId:0,move:0,comboQueued:false,comboTimer:0,decisionTimer:0}}}
-let munchie=fighter(ARENA_WIDTH()*.35,1,'munchie'),sam=fighter(ARENA_WIDTH()*.65,-1,'chizisam');
-function reset(){munchie=fighter(ARENA_WIDTH()*.35,1,playerCharacter);sam=fighter(ARENA_WIDTH()*.65,-1,opponentCharacter);camera.x=ARENA_WIDTH()*.25;camera.zoom=1;time=99;timerAcc=0;particles=[];winner='';running=true;paused=false;$('overlay').classList.add('hidden');$('overlay').classList.remove('results');$('startBtn').textContent='FIGHT AGAIN';$('characterSelect').classList.remove('show');$('titleScreen').style.display='none';$('hud').querySelector('.fighter .name').textContent=characterById(playerCharacter).name;$('hud').querySelector('.fighter .tag').textContent=characterById(playerCharacter).role;$('hud').querySelector('.fighter.right .name').textContent=characterById(opponentCharacter).name;$('hud').querySelector('.fighter.right .tag').textContent=characterById(opponentCharacter).role;$('toast').textContent='FIGHT!';$('specialText').textContent='READY';$('pauseBtn').textContent='Ⅱ PAUSE'}
+function fighter(x,side,character){return{x,y:floor(),vx:0,vy:0,side,character,hp:100,max:100,face:side===1?1:-1,onGround:true,attack:0,special:0,stun:0,flash:0,walk:0,recovery:0,currentAttack:null,guard:false,blockedSpecial:false,ai:{state:'APPROACH_PLAYER',reactionRemaining:0,lastThreatId:0,move:0,comboQueued:false,comboTimer:0,decisionTimer:0,defenseChosen:false}}}
+let munchie=fighter(ARENA_WIDTH()*.28,1,'munchie'),sam=fighter(ARENA_WIDTH()*.72,-1,'chizisam');
+function reset(){munchie=fighter(ARENA_WIDTH()*.28,1,playerCharacter);sam=fighter(ARENA_WIDTH()*.72,-1,opponentCharacter);camera.x=ARENA_WIDTH()*.25;camera.zoom=1;time=99;timerAcc=0;particles=[];winner='';running=true;paused=false;$('overlay').classList.add('hidden');$('overlay').classList.remove('results');$('startBtn').textContent='FIGHT AGAIN';$('characterSelect').classList.remove('show');$('titleScreen').style.display='none';$('hud').querySelector('.fighter .name').textContent=characterById(playerCharacter).name;$('hud').querySelector('.fighter .tag').textContent=characterById(playerCharacter).role;$('hud').querySelector('.fighter.right .name').textContent=characterById(opponentCharacter).name;$('hud').querySelector('.fighter.right .tag').textContent=characterById(opponentCharacter).role;$('toast').textContent='FIGHT!';$('specialText').textContent='READY';$('pauseBtn').textContent='Ⅱ PAUSE'}
 function burst(x,y,color,n=12){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:25+Math.random()*15,color})}}
 function drawCat(p,name){
  const x=p.x,y=p.y,dir=p.face,ch=characterById(name);
@@ -524,7 +525,7 @@ function resolveAttack(p){
  const target=p===munchie?sam:munchie,attack=p.currentAttack;
  if(!attack||attack.hit)return;attack.hit=true;
  const dx=target.x-p.x;
- const inRange=Math.abs(dx)<(attack.type==='special'?190:88)&&Math.abs(target.y-p.y)<58&&Math.sign(dx)===p.face;
+ const inRange=Math.abs(dx)<(attack.type==='special'?SPECIAL_ATTACK_RANGE:QUICK_ATTACK_RANGE)&&Math.abs(target.y-p.y)<58&&Math.sign(dx)===p.face;
  if(!inRange)return;
  const facingAttacker=target.face===Math.sign(p.x-target.x);
  if(target.guard&&facingAttacker){
@@ -537,13 +538,23 @@ function resolveAttack(p){
  burst(target.x,target.y-45,p===munchie?'#ffcf5a':'#55eaff',attack.type==='special'?22:9);shake=attack.type==='special'?10:5;
 }
 function advanceCombat(p,dt){
- if(p.stun>0)p.stun=Math.max(0,p.stun-dt);if(p.flash>0)p.flash=Math.max(0,p.flash-dt);
- if(p.special>0)p.special=Math.max(0,p.special-dt);
+ if(!Number.isFinite(dt)||dt<0)dt=16;
+ if(!Number.isFinite(p.stun)||p.stun<0)p.stun=0;
+ if(!Number.isFinite(p.flash)||p.flash<0)p.flash=0;
+ if(!Number.isFinite(p.special)||p.special<0)p.special=0;
+ if(!Number.isFinite(p.recovery)||p.recovery<0)p.recovery=0;
+ p.stun=Math.max(0,p.stun-dt);p.flash=Math.max(0,p.flash-dt);p.special=Math.max(0,p.special-dt);
  if(p.recovery>0){p.recovery=Math.max(0,p.recovery-dt);if(p.recovery===0)p.blockedSpecial=false}
- const a=p.currentAttack;if(!a)return;a.remaining-=dt;
- if(a.phase==='startup'&&a.remaining<=0){a.phase='active';resolveAttack(p);a.phase='recovery';a.remaining=a.type==='special'?430:210;p.recovery=Math.max(p.recovery,a.remaining)}
- else if(a.phase==='recovery'&&a.remaining<=0){p.currentAttack=null;p.attack=0}
- if(p.currentAttack)p.attack=Math.max(1,a.remaining);
+ const attack=p.currentAttack;
+ if(!attack)return;
+ // Recover safely from a corrupted attack timer instead of freezing the fighter forever.
+ if(!Number.isFinite(attack.remaining)){p.currentAttack=null;p.attack=0;p.recovery=0;return}
+ attack.remaining-=dt;
+ if(attack.phase==='startup'&&attack.remaining<=0){
+  attack.phase='active';resolveAttack(p);attack.phase='recovery';
+  attack.remaining=attack.type==='special'?430:210;p.recovery=Math.max(p.recovery,attack.remaining);
+ }else if(attack.phase==='recovery'&&attack.remaining<=0){p.currentAttack=null;p.attack=0}
+ if(p.currentAttack)p.attack=Math.max(1,attack.remaining);
 }
 function beginAttack(p,type){
  if(p.currentAttack||p.stun>0||p.recovery>0)return false;
@@ -554,90 +565,98 @@ function beginAttack(p,type){
 function doAttack(p,isPlayer){return beginAttack(p,'quick')}
 function doSpecial(p){if(beginAttack(p,'special'))$('specialText').textContent='RECHARGING'}
 function updateOpponentAI(bot,player,dt){
- const ai=bot.ai,cfg=DIFFICULTIES[opponentDifficulty];
- const dx=player.x-bot.x,distance=Math.abs(dx),toward=Math.sign(dx);
+ const ai=bot.ai||(bot.ai={});
+ const cfg=DIFFICULTIES[opponentDifficulty]||DIFFICULTIES.salty;
+ if(!Number.isFinite(dt)||dt<0)dt=16;
+ // Repair invalid world coordinates so NaN can never poison distance or movement.
+ if(!Number.isFinite(player.x))player.x=ARENA_WIDTH()*.28;
+ if(!Number.isFinite(bot.x))bot.x=ARENA_WIDTH()*.72;
+ if(!Number.isFinite(bot.y)){bot.y=floor();bot.vy=0;bot.onGround=true}
+ if(typeof bot.onGround!=='boolean')bot.onGround=bot.y>=floor()-1;
+ const dx=player.x-bot.x,distance=Math.abs(dx);
+ const toward=dx===0?(bot.side===-1?-1:1):Math.sign(dx);
  const low=bot.hp<=cfg.retreatHealth;
  ai.move=0;
- // A fighter cannot make a fresh decision while committed to an attack or stun.
- if(bot.stun>0||bot.currentAttack||bot.recovery>0){bot.guard=false;return}
+ ai.state='APPROACH_PLAYER';
+ // Do not leave an invalid/stale combat action locking the AI out of decisions.
+ if(bot.currentAttack&&!Number.isFinite(bot.currentAttack.remaining)){
+  bot.currentAttack=null;bot.attack=0;bot.recovery=0;
+ }
+ if(bot.stun>0||bot.currentAttack||bot.recovery>0){
+  bot.guard=false;ai.state='RECOVER';return;
+ }
  const threat=player.currentAttack&&player.currentAttack.phase==='startup'?player.currentAttack:null;
  if(threat&&threat.id!==ai.lastThreatId){
-  ai.lastThreatId=threat.id;
-  ai.reactionRemaining=cfg.reaction;
-  ai.defenseChosen=false;
+  ai.lastThreatId=threat.id;ai.reactionRemaining=cfg.reaction;ai.defenseChosen=false;
  }
  if(threat){
-  ai.reactionRemaining=Math.max(0,ai.reactionRemaining-dt);
-  // Decide once per incoming move, then hold the defense through its impact.
+  ai.reactionRemaining=Math.max(0,(Number.isFinite(ai.reactionRemaining)?ai.reactionRemaining:cfg.reaction)-dt);
   if(ai.reactionRemaining<=0&&!ai.defenseChosen){
    ai.defenseChosen=true;
    const shouldJump=(threat.type==='low'||threat.type==='projectile')&&Math.random()<cfg.jumpChance;
-   if(shouldJump&&bot.onGround){
-    ai.state='jump';bot.guard=false;bot.vy=-10.5;bot.onGround=false;return;
-   }
-   if(Math.random()<cfg.guardChance){
-    ai.state='guard';bot.guard=true;return;
-   }
+   if(shouldJump&&bot.onGround){ai.state='JUMP';bot.guard=false;bot.vy=-10.5;bot.onGround=false;return}
+   if(Math.random()<cfg.guardChance){ai.state='GUARD';bot.guard=true;return}
   }
-  if(ai.defenseChosen&&bot.guard){ai.state='guard';return}
- }else{
-  ai.defenseChosen=false;
-  bot.guard=false;
- }
- // Punish the player's recovery immediately after the bot blocks their special.
+  if(ai.defenseChosen&&bot.guard){ai.state='GUARD';return}
+ }else{ai.defenseChosen=false;bot.guard=false}
  if(player.blockedSpecial&&player.recovery>0){
-  ai.state='punish';
-  if(distance<=105)beginAttack(bot,'quick');
-  else if(distance<=190&&bot.special<=0)beginAttack(bot,'special');
+  ai.state='PUNISH';
+  if(distance<=QUICK_ATTACK_RANGE*1.2)beginAttack(bot,'quick');
+  else if(distance<=SPECIAL_ATTACK_RANGE&&bot.special<=0)beginAttack(bot,'special');
   else ai.move=toward;
   return;
  }
- // Low-health retreat is deliberate, not a random movement choice.
- if(low&&distance<165){ai.state='retreat';ai.move=-toward;return}
- // Complete an A -> B sequence only after the quick attack has recovered.
+ if(low&&distance<QUICK_ATTACK_RANGE*2){ai.state='RETREAT';ai.move=-toward;return}
  if(ai.comboQueued){
-  ai.comboTimer-=dt;
-  if(ai.comboTimer<=0&&!bot.currentAttack&&bot.special<=0&&distance<195){
-   ai.comboQueued=false;ai.state='combo';beginAttack(bot,'special');return;
+  ai.comboTimer=(Number.isFinite(ai.comboTimer)?ai.comboTimer:0)-dt;
+  if(ai.comboTimer<=0&&bot.special<=0&&distance<=SPECIAL_ATTACK_RANGE){
+   ai.comboQueued=false;ai.state='COMBO';beginAttack(bot,'special');return;
   }
  }
- // Sweet occasionally hesitates. Other difficulties keep pressure on.
- if(ai.decisionTimer>0)ai.decisionTimer-=dt;
- if(distance>118){
-  ai.state='approach';ai.move=toward;
-  if(distance<195&&bot.special<=0&&!threat&&opponentDifficulty!=='sweet'&&ai.decisionTimer<=0){
-   beginAttack(bot,'special');ai.decisionTimer=opponentDifficulty==='spicy'?650:1050;
-  }
-  return;
- }
- if(distance<=94){
-  ai.state='attack';
-  if(ai.decisionTimer<=0&&!threat){
-   if(beginAttack(bot,'quick')){
-    const chain=Math.random()<cfg.comboChance;
-    if(chain){ai.comboQueued=true;ai.comboTimer=420}
-    ai.decisionTimer=opponentDifficulty==='spicy'?260:opponentDifficulty==='salty'?430:720;
-   }
+ if(ai.decisionTimer>0)ai.decisionTimer=Math.max(0,ai.decisionTimer-dt);
+ // Mandatory pursuit: any distance beyond the quick-attack spacing moves toward the player.
+ if(distance>APPROACH_RANGE){
+  ai.state='APPROACH_PLAYER';ai.move=toward;
+  if(distance<=SPECIAL_ATTACK_RANGE&&bot.special<=0&&!threat&&opponentDifficulty!=='sweet'&&ai.decisionTimer<=0){
+   if(beginAttack(bot,'special'))ai.decisionTimer=opponentDifficulty==='spicy'?650:1050;
   }
   return;
  }
- ai.state='keepDistance';ai.move=toward;
- if(opponentDifficulty==='sweet'&&Math.random()<cfg.pauseChance){ai.state='wait';ai.move=0}
+ if(distance<=QUICK_ATTACK_RANGE){
+  ai.state='ATTACK';
+  if(ai.decisionTimer<=0&&!threat&&beginAttack(bot,'quick')){
+   if(Math.random()<cfg.comboChance){ai.comboQueued=true;ai.comboTimer=420}
+   ai.decisionTimer=opponentDifficulty==='spicy'?260:opponentDifficulty==='salty'?430:720;
+  }
+  return;
+ }
+ // In the small gap between preferred range and striking range, close the distance.
+ ai.state='APPROACH_PLAYER';ai.move=toward;
+ if(!Number.isFinite(ai.move))ai.move=toward||-1;
 }
 function updateFighter(p,dt,player){
- advanceCombat(p,dt);let move=0;
+ if(!Number.isFinite(dt)||dt<0)dt=16;
+ advanceCombat(p,dt);
+ let move=0;
  if(player){
   if(keys.left)move--;if(keys.right)move++;
   p.guard=!!keys.down;
   if(keys.jump&&p.onGround){p.vy=-10.5;p.onGround=false;keys.jump=false}
  }else{
-  move=p.ai.move;
-  if(p.ai.state==='jump'&&p.onGround){p.vy=-10.5;p.onGround=false}
+  move=p.ai&&Number.isFinite(p.ai.move)?p.ai.move:0;
+  if(p.ai&&p.ai.state==='JUMP'&&p.onGround){p.vy=-10.5;p.onGround=false}
  }
- p.vx=move*(player?3.4:DIFFICULTIES[opponentDifficulty].speed);if(move)p.walk+=dt*.015;
+ const speed=player?3.4:((DIFFICULTIES[opponentDifficulty]||DIFFICULTIES.salty).speed||2.6);
+ if(!Number.isFinite(p.x))p.x=player?ARENA_WIDTH()*.28:ARENA_WIDTH()*.72;
+ if(!Number.isFinite(p.y)){p.y=floor();p.vy=0;p.onGround=true}
+ if(!Number.isFinite(p.vy))p.vy=0;
+ p.vx=Number.isFinite(move)?move*speed:0;
+ if(p.vx!==0)p.walk+=dt*.015;
  p.x+=p.vx;p.y+=p.vy;p.vy+=.48;
  if(p.y>=floor()){p.y=floor();p.vy=0;p.onGround=true}
- p.x=Math.max(38,Math.min(ARENA_WIDTH()-38,p.x));if(p.stun>0)p.vx=0;p.face=p.side===1?1:-1;
+ p.x=Math.max(38,Math.min(ARENA_WIDTH()-38,p.x));
+ if(p.stun>0)p.vx=0;
+ p.face=p.side===1?1:-1;
 }
 function frame(now){
  let dt=Math.min(32,now-last||16);last=now;
