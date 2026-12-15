@@ -246,7 +246,7 @@ button:active{transform:translateY(2px);filter:brightness(1.2)}
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');const $=id=>document.getElementById(id);
 /* Recorded rock soundtrack file. Playback begins only after a user gesture. */
-let musicEnabled=true;
+let musicEnabled=true,musicStarted=false;
 const musicAudio=new Audio('./watermello-sport-action-rock-477125.mp3');
 musicAudio.loop=true;
 musicAudio.preload='auto';
@@ -255,6 +255,7 @@ async function startMusic(){
  if(!musicEnabled)return;
  try{
   if(musicAudio.paused)await musicAudio.play();
+  musicStarted=true;
   updateSongButton();
  }catch(e){
   const btn=$('musicToggle');
@@ -266,6 +267,7 @@ function updateSongButton(){
  if(btn){btn.textContent='♫ SPORT ACTION ROCK';btn.style.display='none'}
 }
 function toggleMusic(){
+ if(!musicStarted){musicEnabled=true;startMusic();$('musicToggle').textContent='♫ MUSIC: ON';$('musicToggle').classList.remove('off');$('musicToggle').setAttribute('aria-pressed','true');return;}
  musicEnabled=!musicEnabled;
  $('musicToggle').textContent=musicEnabled?'♫ MUSIC: ON':'♫ MUSIC: OFF';
  $('musicToggle').classList.toggle('off',!musicEnabled);
@@ -432,7 +434,7 @@ function updateFighter(p,dt,player){if(p.stun>0)p.stun-=dt;if(p.attack>0)p.attac
 function doAttack(p,isPlayer){if(p.attack>0||p.stun>0)return;p.attack=12;let target=p===munchie?sam:munchie;let dx=target.x-p.x;if(Math.abs(dx)<88&&Math.abs(target.y-p.y)<55&&Math.sign(dx)===p.face){target.hp=Math.max(0,target.hp-(isPlayer?8:6));target.stun=9;target.flash=8;burst(target.x,target.y-45,isPlayer?'#ffcf5a':'#55eaff',9);shake=5}}
 function doSpecial(p){if(p.special>0||p.stun>0)return;p.special=240;let target=p===munchie?sam:munchie;let dx=target.x-p.x;if(Math.abs(dx)<180){target.hp=Math.max(0,target.hp-22);target.stun=20;target.flash=12;burst(target.x,target.y-45,p===munchie?'#d65bff':'#ffd45c',28);shake=12}else burst(p.x,p.y-55,'#d65bff',14);$('specialText').textContent='RECHARGING'}
 function frame(now){let dt=Math.min(32,now-last||16);last=now;if(running&&!paused&&!winner){timerAcc+=dt;if(timerAcc>=1000){time=Math.max(0,time-1);timerAcc-=1000}updateFighter(munchie,dt,true);updateFighter(sam,dt,false);if(keys.attack){doAttack(munchie,true);keys.attack=false}if(keys.special){doSpecial(munchie);keys.special=false}if(sam.attack>0&&Math.abs(sam.x-munchie.x)<75&&Math.sign(munchie.x-sam.x)===sam.face&&Math.random()<.025){munchie.hp=Math.max(0,munchie.hp-(keys.down?1:4));munchie.stun=keys.down?2:7;burst(munchie.x,munchie.y-40,'#55eaff',6)}for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--}particles=particles.filter(p=>p.life>0);if(munchie.hp<=0||sam.hp<=0||time<=0){winner=munchie.hp===sam.hp?'DRAW!':munchie.hp>sam.hp?characterById(playerCharacter).name+' WINS!':characterById(opponentCharacter).name+' WINS!';running=false;$('overlay').classList.remove('hidden');$('overlay').classList.add('results');$('overlay').querySelector('h1').textContent=winner;$('overlay').querySelector('p').innerHTML='The arena has a winner!<br>Ready for another round?';$('startBtn').textContent='FIGHT AGAIN';burst(W/2,H/2,'#ffd45c',35)}}$('hp1').style.width=munchie.hp+'%';$('hp2').style.width=sam.hp+'%';$('timer').textContent=time;if(shake>0)shake*=.82;ctx.save();if(shake>.5)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);draw();ctx.restore();if(munchie.special>0)$('specialText').textContent=Math.ceil(munchie.special/60)+'s';else $('specialText').textContent='READY';requestAnimationFrame(frame)}
-requestAnimationFrame(frame);$('musicToggle').onclick=toggleMusic;updateSongButton();document.addEventListener('pointerdown',()=>{if(musicEnabled)startMusic()},{once:true});$('startBtn').onclick=reset;$('returnMenuBtn').onclick=()=>{running=false;paused=false;winner='';$('overlay').classList.add('hidden');$('overlay').classList.remove('results');$('startBtn').textContent='START BRAWL';$('characterSelect').classList.remove('show');$('menuHome').style.display='block';$('menuHelp').style.display='none';$('titleScreen').style.display='block';};$('restartBtn').onclick=reset;
+requestAnimationFrame(frame);$('musicToggle').onclick=toggleMusic;updateSongButton();$('startBtn').onclick=reset;$('returnMenuBtn').onclick=()=>{running=false;paused=false;winner='';$('overlay').classList.add('hidden');$('overlay').classList.remove('results');$('startBtn').textContent='START BRAWL';$('characterSelect').classList.remove('show');$('menuHome').style.display='block';$('menuHelp').style.display='none';$('titleScreen').style.display='block';};$('restartBtn').onclick=reset;
 $('menuPlay').onclick=()=>{startMusic();$('titleScreen').style.display='none';$('characterSelect').classList.add('show');renderRoster()};
 $('menuHow').onclick=()=>{startMusic();$('menuHome').style.display='none';$('menuHelp').style.display='block'};
 $('menuBack').onclick=()=>{startMusic();$('menuHelp').style.display='none';$('menuHome').style.display='block'};$('selectBack').onclick=()=>{$('characterSelect').classList.remove('show');$('titleScreen').style.display='block'};$('randomMode').onclick=()=>{opponentMode='random';renderRoster()};$('chosenMode').onclick=()=>{opponentMode='chosen';renderRoster()};$('confirmFight').onclick=()=>{if(opponentMode==='random'){const choices=CHARACTERS.filter(ch=>ch.id!==playerCharacter);opponentCharacter=choices[Math.floor(Math.random()*choices.length)].id;}reset()};$('pauseBtn').onclick=()=>{if(!running)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';$('toast').textContent=paused?'PAUSED':'FIGHT!'};function setKey(k,v){if(k in keys)keys[k]=v}document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.preventDefault();setKey(k,false)}))});addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=true;if(['ArrowRight','d','D'].includes(e.key))keys.right=true;if(['ArrowUp','w','W',' '].includes(e.key))keys.jump=true;if(e.key==='j'||e.key==='J')keys.attack=true;if(e.key==='k'||e.key==='K')keys.special=true;if(e.key==='Escape'&&running){paused=!paused;$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'}});addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false});
