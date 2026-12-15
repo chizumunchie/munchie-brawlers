@@ -312,6 +312,7 @@ function toggleMusic(){
  if(musicEnabled)startMusic();else musicAudio.pause();
 }
 let W=800,H=420,last=0,running=false,paused=false,time=99,timerAcc=0,shake=0,particles=[],winner='';
+const ARENA_WIDTH=()=>W*2.5;const camera={x:0,zoom:1};
 
 const CHARACTERS=[
 {id:'munchie',name:'CHIZU MUNCHIE',role:'THE SNACK BOSS',emoji:'🐱',color:'#a87552'},
@@ -352,11 +353,11 @@ function renderRoster(){
 }
 
 const keys={left:false,right:false,up:false,down:false,jump:false,attack:false,special:false};const floor=()=>H-62;
-function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=Math.max(320,r.width);H=Math.max(220,r.height);canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0)}addEventListener('resize',resize);resize();
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=Math.max(320,r.width);H=Math.max(220,r.height);canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);camera.x=Math.max(0,Math.min(ARENA_WIDTH()-W,camera.x))}addEventListener('resize',resize);resize();
 let attackSerial=0;
 function fighter(x,side,character){return{x,y:floor(),vx:0,vy:0,side,character,hp:100,max:100,face:side===1?1:-1,onGround:true,attack:0,special:0,stun:0,flash:0,walk:0,recovery:0,currentAttack:null,guard:false,blockedSpecial:false,ai:{state:'approach',reactionRemaining:0,lastThreatId:0,move:0,comboQueued:false,comboTimer:0,decisionTimer:0}}}
-let munchie=fighter(W*.25,1,'munchie'),sam=fighter(W*.75,-1,'chizisam');
-function reset(){munchie=fighter(W*.25,1,playerCharacter);sam=fighter(W*.75,-1,opponentCharacter);time=99;timerAcc=0;particles=[];winner='';running=true;paused=false;$('overlay').classList.add('hidden');$('overlay').classList.remove('results');$('startBtn').textContent='FIGHT AGAIN';$('characterSelect').classList.remove('show');$('titleScreen').style.display='none';$('hud').querySelector('.fighter .name').textContent=characterById(playerCharacter).name;$('hud').querySelector('.fighter .tag').textContent=characterById(playerCharacter).role;$('hud').querySelector('.fighter.right .name').textContent=characterById(opponentCharacter).name;$('hud').querySelector('.fighter.right .tag').textContent=characterById(opponentCharacter).role;$('toast').textContent='FIGHT!';$('specialText').textContent='READY';$('pauseBtn').textContent='Ⅱ PAUSE'}
+let munchie=fighter(ARENA_WIDTH()*.35,1,'munchie'),sam=fighter(ARENA_WIDTH()*.65,-1,'chizisam');
+function reset(){munchie=fighter(ARENA_WIDTH()*.35,1,playerCharacter);sam=fighter(ARENA_WIDTH()*.65,-1,opponentCharacter);camera.x=ARENA_WIDTH()*.25;camera.zoom=1;time=99;timerAcc=0;particles=[];winner='';running=true;paused=false;$('overlay').classList.add('hidden');$('overlay').classList.remove('results');$('startBtn').textContent='FIGHT AGAIN';$('characterSelect').classList.remove('show');$('titleScreen').style.display='none';$('hud').querySelector('.fighter .name').textContent=characterById(playerCharacter).name;$('hud').querySelector('.fighter .tag').textContent=characterById(playerCharacter).role;$('hud').querySelector('.fighter.right .name').textContent=characterById(opponentCharacter).name;$('hud').querySelector('.fighter.right .tag').textContent=characterById(opponentCharacter).role;$('toast').textContent='FIGHT!';$('specialText').textContent='READY';$('pauseBtn').textContent='Ⅱ PAUSE'}
 function burst(x,y,color,n=12){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:25+Math.random()*15,color})}}
 function drawCat(p,name){
  const x=p.x,y=p.y,dir=p.face,ch=characterById(name);
@@ -483,7 +484,42 @@ function drawCat(p,name){
  if(p.attack>0){ctx.strokeStyle='#f4d0b0';ctx.lineWidth=11;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(16,-31);ctx.lineTo(42,-43);ctx.stroke();ctx.strokeStyle='#fff2a8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(35,-48);ctx.lineTo(47,-53);ctx.stroke()}
  ctx.restore();
 }
-function draw(){ctx.clearRect(0,0,W,H);let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#26133f');grad.addColorStop(1,'#10091f');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);for(let i=0;i<12;i++){let bw=35+(i*17%43),bh=45+(i*31%100),bx=i*W/11;ctx.fillStyle=i%2?'#392354':'#2b1a43';ctx.fillRect(bx,floor()-bh-8,bw,bh);ctx.fillStyle='#ff56ce55';for(let yy=floor()-bh+8;yy<floor()-12;yy+=17)for(let xx=bx+8;xx<bx+bw-5;xx+=14)ctx.fillRect(xx,yy,5,6)}ctx.fillStyle='#4a2b66';ctx.fillRect(0,floor(),W,H-floor());ctx.fillStyle='#a34bd2';ctx.fillRect(0,floor(),W,3);ctx.strokeStyle='#9a58c955';for(let x=0;x<W;x+=45){ctx.beginPath();ctx.moveTo(x,floor());ctx.lineTo(x+15,H);ctx.stroke()}ctx.globalAlpha=.12;ctx.fillStyle='#ffd45c';ctx.font='900 48px system-ui';ctx.textAlign='center';ctx.fillText('MDS',W/2,H*.48);ctx.globalAlpha=1;drawCat(munchie,munchie.character);drawCat(sam,sam.character);for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();ctx.globalAlpha=1}}
+function updateCamera(){
+ const mid=(munchie.x+sam.x)/2,sep=Math.abs(munchie.x-sam.x);
+ camera.zoom=Math.max(.55,Math.min(1,(W-150)/(sep+110)));
+ const viewWidth=W/camera.zoom;
+ // Keep both fighters inside the framed view, even at maximum zoom-out.
+ const maxSep=Math.max(80,viewWidth-120);
+ if(sep>maxSep){const center=mid;munchie.x=center-Math.sign(sam.x-munchie.x)*maxSep/2;sam.x=center+Math.sign(sam.x-munchie.x)*maxSep/2}
+ const target=mid-viewWidth/2;
+ camera.x+=(target-camera.x)*.12;
+ camera.x=Math.max(0,Math.min(ARENA_WIDTH()-viewWidth,camera.x));
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ const zoom=camera.zoom,viewWidth=W/zoom;
+ ctx.save();ctx.translate((W-W*zoom)/2-camera.x*zoom,(H-H*zoom)/2);ctx.scale(zoom,zoom);
+ let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#26133f');grad.addColorStop(1,'#10091f');ctx.fillStyle=grad;ctx.fillRect(camera.x,H*-1,viewWidth*1.5,H*3);
+ // Repeating skyline and signposts make travel across the longer stage readable.
+ const firstTile=Math.floor(camera.x/W)-1,lastTile=Math.ceil((camera.x+viewWidth)/W)+1;
+ for(let i=firstTile;i<=lastTile;i++){
+  const base=i*W;
+  for(let j=0;j<6;j++){const seed=(i*17+j*31+1000)%97,bw=28+(seed%34),bh=45+((seed*13)%105),bx=base+j*W/6;
+   ctx.fillStyle=(i+j)%2?'#392354':'#2b1a43';ctx.fillRect(bx,floor()-bh-8,bw,bh);
+   ctx.fillStyle='#ff56ce55';for(let yy=floor()-bh+8;yy<floor()-12;yy+=17)for(let xx=bx+7;xx<bx+bw-4;xx+=14)ctx.fillRect(xx,yy,5,6);
+  }
+  ctx.fillStyle='#ffd45c';ctx.globalAlpha=.45;ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.fillText('SECTOR '+String(i+2).padStart(2,'0'),base+W/2,H*.24);ctx.globalAlpha=1;
+  ctx.fillStyle='#4a2b66';ctx.fillRect(base,floor(),W,H-floor());
+  ctx.fillStyle='#a34bd2';ctx.fillRect(base,floor(),W,3);
+  ctx.strokeStyle='#9a58c955';for(let x=base;x<base+W;x+=45){ctx.beginPath();ctx.moveTo(x,floor());ctx.lineTo(x+15,H);ctx.stroke()}
+ }
+ // Bright edge markers identify the actual stage walls.
+ ctx.fillStyle='#ffd45c';ctx.fillRect(0,floor()-38,5,38);ctx.fillRect(ARENA_WIDTH()-5,floor()-38,5,38);
+ ctx.globalAlpha=.12;ctx.fillStyle='#ffd45c';ctx.font='900 48px system-ui';ctx.textAlign='center';ctx.fillText('MDS',camera.x+viewWidth/2,H*.48);ctx.globalAlpha=1;
+ drawCat(munchie,munchie.character);drawCat(sam,sam.character);
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();ctx.globalAlpha=1}
+ ctx.restore();
+}
 function resolveAttack(p){
  const target=p===munchie?sam:munchie,attack=p.currentAttack;
  if(!attack||attack.hit)return;attack.hit=true;
@@ -601,7 +637,7 @@ function updateFighter(p,dt,player){
  p.vx=move*(player?3.4:DIFFICULTIES[opponentDifficulty].speed);if(move)p.walk+=dt*.015;
  p.x+=p.vx;p.y+=p.vy;p.vy+=.48;
  if(p.y>=floor()){p.y=floor();p.vy=0;p.onGround=true}
- p.x=Math.max(34,Math.min(W-34,p.x));if(p.stun>0)p.vx=0;p.face=p.side===1?1:-1;
+ p.x=Math.max(38,Math.min(ARENA_WIDTH()-38,p.x));if(p.stun>0)p.vx=0;p.face=p.side===1?1:-1;
 }
 function frame(now){
  let dt=Math.min(32,now-last||16);last=now;
@@ -611,6 +647,7 @@ function frame(now){
   if(keys.attack){doAttack(munchie,true);keys.attack=false}
   if(keys.special){doSpecial(munchie);keys.special=false}
   updateOpponentAI(sam,munchie,dt);updateFighter(sam,dt,false);
+  updateCamera();
   for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--}particles=particles.filter(p=>p.life>0);
   if(munchie.hp<=0||sam.hp<=0||time<=0){
    winner=munchie.hp===sam.hp?'DRAW!':munchie.hp>sam.hp?characterById(playerCharacter).name+' WINS!':characterById(opponentCharacter).name+' WINS!';
