@@ -512,7 +512,7 @@ function advanceCombat(p,dt){
 function beginAttack(p,type){
  if(p.currentAttack||p.stun>0||p.recovery>0)return false;
  if(type==='special'&&p.special>0)return false;
- p.currentAttack={id:++attackSerial,type,phase:'startup',remaining:type==='special'?190:95,hit:false};
+ p.currentAttack={id:++attackSerial,type,phase:'startup',remaining:type==='special'?360:180,hit:false};
  p.attack=p.currentAttack.remaining;if(type==='special')p.special=900;return true;
 }
 function doAttack(p,isPlayer){return beginAttack(p,'quick')}
