@@ -363,6 +363,50 @@ function drawCat(p,name){
  if(name==='kimi'){ctx.fillStyle='#24212b';ctx.strokeStyle='#0e0b12';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-14,-96,29,9,3);ctx.fill();ctx.stroke();ctx.fillStyle='#d5d0dc';ctx.fillRect(-2,-94,4,4)}
  if(name==='qiqy'){ctx.fillStyle='#9b4f22';ctx.strokeStyle='#5b2b1a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(17,-43,25,6,3);ctx.fill();ctx.stroke();for(let k=0;k<3;k++){ctx.fillStyle='#f4d49a';ctx.beginPath();ctx.arc(22+k*7,-40,1.4,0,7);ctx.fill()}}
  if(name==='buns'){ctx.fillStyle='#f8e6c5';ctx.font='bold 7px system-ui';ctx.fillText('BUNS',-10,-35)}
+
+ // Stronger character identity details, drawn as game-sprite accessories.
+ // Munchie: permanently stern brows, curled-ear emphasis and purple collar tag.
+ if(name==='munchie'){
+  ctx.strokeStyle='#34202a';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-15,-73);ctx.lineTo(-5,-70);ctx.moveTo(5,-70);ctx.lineTo(15,-73);ctx.stroke();
+  ctx.fillStyle='#9c62df';ctx.beginPath();ctx.arc(0,-38,4,0,Math.PI*2);ctx.fill();
+ }
+ // Boy: teal collar and bright tear-power drops beside the eyes.
+ if(name==='boy'){
+  ctx.strokeStyle='#20c8d8';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-20,-39);ctx.lineTo(20,-39);ctx.stroke();
+  ctx.fillStyle='#6eeaff';ctx.beginPath();ctx.moveTo(-13,-58);ctx.quadraticCurveTo(-18,-49,-13,-47);ctx.quadraticCurveTo(-8,-49,-13,-58);ctx.fill();
+ }
+ // Jerry: recognizable CCW championship plate and black wristbands.
+ if(name==='jerry'){
+  ctx.fillStyle='#d7b84e';ctx.strokeStyle='#6e5422';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-10,-44,20,12,3);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#332b38';ctx.font='900 6px system-ui';ctx.textAlign='center';ctx.fillText('CCW',0,-36);
+  ctx.fillStyle='#17151d';ctx.fillRect(22,-24,8,5);ctx.fillRect(-30,-24,8,5);
+ }
+ // Bella: fuller Persian chest ruff and a violet shadow halo.
+ if(name==='bella'){
+  ctx.fillStyle='#aaa6b4';ctx.strokeStyle='#5d5668';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,-25,28,18,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.globalAlpha=.2;ctx.fillStyle='#9b62e8';ctx.beginPath();ctx.ellipse(0,-57,42,48,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ }
+ // Kimi: small backward cap, distinct tuxedo chest and white paws.
+ if(name==='kimi'){
+  ctx.fillStyle='#26232e';ctx.strokeStyle='#0d0b12';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-18,-99,32,10,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#f7f4ed';ctx.beginPath();ctx.ellipse(0,-27,12,17,0,0,Math.PI*2);ctx.fill();
+ }
+ // Qiqy: orange tabby cheek stripes and a cookie-shaped sword silhouette.
+ if(name==='qiqy'){
+  ctx.strokeStyle='#9c4f25';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-23,-68);ctx.lineTo(-15,-64);ctx.moveTo(23,-68);ctx.lineTo(15,-64);ctx.stroke();
+  ctx.save();ctx.translate(30,-34);ctx.rotate(-.55);ctx.fillStyle='#d99a4d';ctx.strokeStyle='#6c3d24';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-4,-25,9,43,4);ctx.fill();ctx.stroke();ctx.fillStyle='#57301f';for(const yy of [-15,-5,5,15]){ctx.beginPath();ctx.arc(0,yy,1.7,0,Math.PI*2);ctx.fill()}ctx.restore();
+ }
+ // Chizi Sam: cream muzzle, orange coat stripes and a clearly visible crown.
+ if(name==='chizisam'){
+  ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.ellipse(0,-54,12,8,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffd75a';ctx.strokeStyle='#8d5a19';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,-91);ctx.lineTo(-9,-104);ctx.lineTo(-2,-94);ctx.lineTo(4,-107);ctx.lineTo(12,-91);ctx.closePath();ctx.fill();ctx.stroke();
+ }
+ // Buns: slim white-and-orange patchwork, with bright orange tail tip.
+ if(name==='buns'){
+  ctx.fillStyle='#c97939';ctx.beginPath();ctx.ellipse(12,-78,8,11,.25,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#c97939';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-43,-45);ctx.quadraticCurveTo(-51,-59,-39,-65);ctx.stroke();
+ }
+
  // Action pose arm and impact glow
  if(p.attack>0){ctx.strokeStyle='#f4d0b0';ctx.lineWidth=11;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(16,-31);ctx.lineTo(42,-43);ctx.stroke();ctx.strokeStyle='#fff2a8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(35,-48);ctx.lineTo(47,-53);ctx.stroke()}
  ctx.restore();
