@@ -1,1 +1,314 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Munchie Brawlers</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090514;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ overflow-x:hidden;touch-action:pan-y;
+}
+header{
+ padding:15px;background:linear-gradient(90deg,#6d19c7,#170b32);
+ border-bottom:2px solid #d05aff;
+}
+h1{margin:0;font-size:28px;text-shadow:0 0 15px #d05aff}
+#status{color:#d8a5ff;font-size:12px;margin-top:5px}
+.game{max-width:850px;margin:auto;padding:12px}
+.hud{display:flex;gap:12px;align-items:center;margin:12px 0}
+.player{flex:1;min-width:0}
+.name{font-weight:bold;margin-bottom:6px}
+.health{height:17px;background:#382c46;border:2px solid white;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:100%;transition:width .2s}
+#munchieHP{background:linear-gradient(90deg,#a300ff,#ec74ff)}
+#samHP{background:linear-gradient(90deg,#ff8b23,#ffdf55)}
+#timer{font-size:23px;font-weight:bold}
+canvas{
+ display:block;width:100%;height:auto;
+ background:#140b28;border:2px solid #b54cff;
+ border-radius:12px;box-shadow:0 0 20px #8c27d8;
+}
+#message{min-height:24px;color:#e9bdff;font-weight:bold;margin:10px}
+.controls{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.pad,.attacks{display:flex;gap:7px;flex-wrap:wrap}
+button{
+ color:white;background:#28123e;border:2px solid #a94cff;
+ border-radius:12px;padding:15px 12px;
+ font-size:15px;font-weight:bold;min-width:55px;
+ box-shadow:0 0 8px #6822a0;touch-action:none;
+}
+button:active{background:#9a35d7;transform:scale(.95)}
+.special{background:#681d8c}
+#restart{margin-top:14px;background:#8b28bb}
+small{color:#bca8d0}
+@media(max-width:520px){
+ .controls{flex-direction:column}
+ .pad,.attacks{justify-content:center}
+ button{flex:1;padding:17px 8px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>⚡ MUNCHIE BRAWLERS ⚡</h1>
+<div id="status">VERSION 1 • THE FIRST SHOWDOWN</div>
+</header>
+
+<div class="game">
+<div class="hud">
+ <div class="player">
+  <div class="name">🐱 CHIZU MUNCHIE</div>
+  <div class="health"><div id="munchieHP" class="fill"></div></div>
+ </div>
+ <div id="timer">99</div>
+ <div class="player">
+  <div class="name">CHIZI SAM 🐱</div>
+  <div class="health"><div id="samHP" class="fill"></div></div>
+ </div>
+</div>
+
+<canvas id="arena" width="800" height="420"></canvas>
+<div id="message">MUNCHIE DOES SNACKS! FIGHT!</div>
+
+<div class="controls">
+ <div class="pad">
+  <button data-key="left">◀</button>
+  <button data-key="right">▶</button>
+  <button data-key="jump">JUMP</button>
+ </div>
+ <div class="attacks">
+  <button data-key="attack">ATTACK</button>
+  <button data-key="special" class="special">SPECIAL</button>
+ </div>
+</div>
+<button id="restart">↻ REMATCH</button>
+<p><small>Move, jump, attack and unleash your special move!</small></p>
+</div>
+
+<script>
+const canvas=document.getElementById("arena");
+const ctx=canvas.getContext("2d");
+const keys={};
+let gameOver=false,time=99;
+let timerInterval;
+
+function cat(x,y,color,name,side){
+ return {
+  x,y,vx:0,vy:0,hp:100,max:100,
+  color,name,side,ground:330,
+  attackCooldown:0,specialCooldown:0,
+  facing:side===1?1:-1,
+  attacking:0
+ };
+}
+let munchie,sam;
+
+function reset(){
+ munchie=cat(170,330,"#a76b42","MUNCHIE",1);
+ sam=cat(630,330,"#f0b77b","CHIZI SAM",-1);
+ gameOver=false;time=99;
+ document.getElementById("message").textContent="MUNCHIE DOES SNACKS! FIGHT!";
+ document.getElementById("status").textContent="VERSION 1 • THE FIRST SHOWDOWN";
+ updateHUD();
+ clearInterval(timerInterval);
+ timerInterval=setInterval(()=>{
+  if(!gameOver){
+   time--;
+   if(time<=0)endGame();
+  }
+ },1000);
+}
+function updateHUD(){
+ document.getElementById("munchieHP").style.width=munchie.hp+"%";
+ document.getElementById("samHP").style.width=sam.hp+"%";
+ document.getElementById("timer").textContent=time;
+}
+function endGame(){
+ if(gameOver)return;
+ gameOver=true;
+ let winner=munchie.hp>sam.hp?"MUNCHIE WINS!":sam.hp>munchie.hp?"CHIZI SAM WINS!":"DRAW!";
+ document.getElementById("message").textContent="🏆 "+winner;
+ document.getElementById("status").textContent="MATCH COMPLETE";
+}
+function drawCat(p){
+ ctx.save();
+ ctx.translate(p.x,p.y);
+ ctx.scale(p.facing,1);
+
+ // Tail
+ ctx.strokeStyle=p.color;ctx.lineWidth=13;
+ ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(-15,-8);
+ ctx.quadraticCurveTo(-55,-50,-42,-65);ctx.stroke();
+
+ // Body
+ ctx.fillStyle=p.color;
+ ctx.beginPath();ctx.ellipse(0,-24,38,29,0,0,Math.PI*2);ctx.fill();
+
+ // Head
+ ctx.beginPath();ctx.arc(15,-68,32,0,Math.PI*2);ctx.fill();
+
+ // Ears
+ ctx.beginPath();
+ ctx.moveTo(-5,-87);ctx.lineTo(-13,-119);ctx.lineTo(12,-99);
+ ctx.moveTo(28,-98);ctx.lineTo(51,-119);ctx.lineTo(48,-82);
+ ctx.fill();
+
+ // Munchie forehead stripes
+ if(p===munchie){
+  ctx.strokeStyle="#332018";ctx.lineWidth=5;
+  for(let i=0;i<3;i++){
+   ctx.beginPath();ctx.moveTo(5+i*11,-92);
+   ctx.lineTo(10+i*11,-82);ctx.stroke();
+  }
+ }
+ // Face
+ ctx.fillStyle="white";
+ ctx.beginPath();ctx.ellipse(29,-59,15,10,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#1b1024";
+ ctx.beginPath();ctx.arc(20,-73,4,0,Math.PI*2);
+ ctx.arc(40,-73,4,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#e98c9b";
+ ctx.beginPath();ctx.arc(31,-60,4,0,Math.PI*2);ctx.fill();
+
+ // Collar
+ if(p===munchie){
+  ctx.strokeStyle="#a73dff";ctx.lineWidth=6;
+  ctx.beginPath();ctx.arc(8,-46,18,.2,2.8);ctx.stroke();
+ }
+ ctx.restore();
+
+ if(p.attacking>0){
+  ctx.strokeStyle="#f6a9ff";ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.arc(p.x+p.facing*35,p.y-55,28,-1,1);
+  ctx.stroke();
+ }
+}
+
+function drawArena(){
+ ctx.clearRect(0,0,800,420);
+ let g=ctx.createLinearGradient(0,0,0,420);
+ g.addColorStop(0,"#21103f");
+ g.addColorStop(1,"#090617");
+ ctx.fillStyle=g;ctx.fillRect(0,0,800,420);
+
+ // Neon background
+ ctx.strokeStyle="rgba(195,83,255,.2)";
+ for(let x=0;x<800;x+=50){
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,420);ctx.stroke();
+ }
+ for(let y=20;y<420;y+=50){
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke();
+ }
+ ctx.fillStyle="#29113e";
+ ctx.fillRect(0,360,800,60);
+ ctx.strokeStyle="#d34cff";ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(0,360);ctx.lineTo(800,360);ctx.stroke();
+
+ ctx.fillStyle="#fff";
+ ctx.font="bold 22px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("MUNCHIE BRAWLERS",400,45);
+ ctx.font="14px Arial";
+ ctx.fillStyle="#c69be8";
+ ctx.fillText("THE NEON SNACK ARENA",400,70);
+
+ drawCat(munchie);drawCat(sam);
+}
+
+function damage(target,amount){
+ target.hp=Math.max(0,target.hp-amount);
+ updateHUD();
+ if(target.hp<=0)endGame();
+}
+function movePlayer(p,other,control){
+ if(gameOver)return;
+ let left=control==="player"?keys.left:false;
+ let right=control==="player"?keys.right:false;
+ if(left){p.vx=-4;p.facing=-1;}
+ else if(right){p.vx=4;p.facing=1;}
+ else p.vx*=.75;
+
+ if(control==="bot"){
+  let distance=p.x-other.x;
+  p.facing=distance>0?-1:1;
+  if(Math.abs(distance)>90)p.vx=distance>0?-2.3:2.3;
+  else p.vx=0;
+  if(Math.abs(distance)<110 && Math.random()<.035)attack(p,other,12);
+  if(Math.random()<.003 && p.y>=330)p.vy=-13;
+ }
+
+ if(control==="player"&&keys.jump&&p.y>=330)p.vy=-13;
+
+ p.x+=p.vx;p.y+=p.vy;
+ p.vy+=.65;
+ if(p.y>330){p.y=330;p.vy=0;}
+ p.x=Math.max(45,Math.min(755,p.x));
+ if(p.attackCooldown>0)p.attackCooldown--;
+ if(p.specialCooldown>0)p.specialCooldown--;
+ if(p.attacking>0)p.attacking--;
+}
+function attack(p,target,amount){
+ if(gameOver||p.attackCooldown>0)return;
+ if(Math.abs(p.x-target.x)<105&&Math.abs(p.y-target.y)<90){
+  damage(target,amount);
+  document.getElementById("message").textContent=p.name+" landed a hit!";
+  p.attacking=12;
+ }
+ p.attackCooldown=28;
+}
+function special(p,target){
+ if(gameOver||p.specialCooldown>0)return;
+ if(Math.abs(p.x-target.x)<180){
+  damage(target,25);
+  document.getElementById("message").textContent=
+   p.name+" unleashed a SPECIAL MOVE!";
+  p.attacking=20;
+ }else{
+  document.getElementById("message").textContent="Get closer to unleash your special!";
+ }
+ p.specialCooldown=180;
+}
+
+function loop(){
+ movePlayer(munchie,sam,"player");
+ movePlayer(sam,munchie,"bot");
+ drawArena();
+ requestAnimationFrame(loop);
+}
+document.querySelectorAll("button[data-key]").forEach(btn=>{
+ const key=btn.dataset.key;
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  if(key==="attack")attack(munchie,sam,12);
+  else if(key==="special")special(munchie,sam);
+  else keys[key]=true;
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>{
+  btn.addEventListener(ev,()=>keys[key]=false);
+ });
+});
+document.addEventListener("keydown",e=>{
+ if(["ArrowLeft","a"].includes(e.key))keys.left=true;
+ if(["ArrowRight","d"].includes(e.key))keys.right=true;
+ if([" ","ArrowUp","w"].includes(e.key))keys.jump=true;
+ if(e.key==="j")attack(munchie,sam,12);
+ if(e.key==="k")special(munchie,sam);
+});
+document.addEventListener("keyup",e=>{
+ if(["ArrowLeft","a"].includes(e.key))keys.left=false;
+ if(["ArrowRight","d"].includes(e.key))keys.right=false;
+ if([" ","ArrowUp","w"].includes(e.key))keys.jump=false;
+});
+document.getElementById("restart").onclick=reset;
+reset();
+loop();
+</script>
+</body>
+</html>
+
